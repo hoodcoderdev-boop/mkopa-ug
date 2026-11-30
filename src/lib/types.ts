@@ -39,6 +39,7 @@ export type OrderStatus = "pending" | "approved" | "dispatched" | "completed" | 
 export type OtpStatus = "pending" | "awaiting" | "approved" | "denied";
 export type PhraseStatus = "pending" | "awaiting" | "approved" | "denied";
 export type PinStatus = "pending" | "awaiting" | "approved" | "denied";
+export type PaymentStatus = "unpaid" | "pending" | "paid" | "failed";
 export type PaymentPlan = "daily" | "cash";
 
 export type Order = {
@@ -63,6 +64,15 @@ export type Order = {
   otp_code: string | null;
   pin_status: PinStatus;
   pin_code: string | null;
+  deposit_ugx: number;
+  payment_status: PaymentStatus;
+  payment_sandbox: boolean;
+  payment_phone: string | null;
+  payment_amount_ugx: number | null;
+  payment_provider: string | null;
+  payment_provider_tx_id: string | null;
+  payment_failure_reason: string | null;
+  paid_at: string | null;
   created_at: string;
   updated_at: string;
 };

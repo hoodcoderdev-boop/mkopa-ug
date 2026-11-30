@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { CodeForm } from "@/components/code-form";
+import { PaymentForm } from "@/components/payment-form";
 import { PhraseForm } from "@/components/phrase-form";
 import { btnSecondary } from "@/components/ui";
 import { submitFinalPinAction, submitOtpAction } from "@/lib/actions";
@@ -21,6 +22,10 @@ type OrderStatus = {
   otp_status: string;
   pin_status: string;
   status: string;
+  deposit_ugx: number | null;
+  payment_status: string;
+  payment_amount_ugx: number | null;
+  payment_sandbox: boolean;
 };
 
 export default async function VerifyPage({
@@ -50,7 +55,11 @@ export default async function VerifyPage({
     );
   }
 
-  if (status.pin_status === "approved") {
+  const deposit = Number(status.deposit_ugx ?? 0);
+  const paymentPaid = status.payment_status === "paid";
+
+  // A paid order — or one with nothing to collect — goes to the receipt.
+  if (status.pin_status === "approved" && (paymentPaid || deposit <= 0)) {
     redirect(
       `/order-confirmed?ref=${encodeURIComponent(status.order_number)}&token=${encodeURIComponent(token)}`,
     );
@@ -83,17 +92,20 @@ export default async function VerifyPage({
 
   const phraseApproved = status.phrase_status === "approved";
   const otpApproved = status.otp_status === "approved";
+  const pinApproved = status.pin_status === "approved";
 
   return (
     <Shell>
       <p className="font-mono text-xs font-bold text-brand-deep">{status.order_number}</p>
 
-      <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-ink/50">
+      <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-ink/50">
         <Step n={1} label="Message" done={phraseApproved} active={!phraseApproved} />
         <span className="h-px flex-1 bg-black/10" />
         <Step n={2} label="OTP" done={otpApproved} active={phraseApproved && !otpApproved} />
         <span className="h-px flex-1 bg-black/10" />
-        <Step n={3} label="PIN" done={false} active={otpApproved} />
+        <Step n={3} label="PIN" done={pinApproved} active={otpApproved && !pinApproved} />
+        <span className="h-px flex-1 bg-black/10" />
+        <Step n={4} label="Pay" done={paymentPaid} active={pinApproved && !paymentPaid} />
       </div>
 
       {!phraseApproved ? (
@@ -127,16 +139,15 @@ export default async function VerifyPage({
               placeholder="••••"
               submitLabel="Submit OTP"
               watch="otp_status"
-              mode="advance"
               initialAwaiting={status.otp_status === "awaiting"}
             />
           </div>
         </>
-      ) : (
+      ) : !pinApproved ? (
         <>
           <h1 className="mt-5 text-2xl font-bold tracking-tight">Enter your final PIN</h1>
           <p className="mt-2 text-ink/70">
-            Enter your 4 digit PIN to finish. Our team approves it and your order is confirmed.
+            Enter your 4 digit PIN. Our team approves it, then you pay the deposit.
           </p>
           <div className="mt-6">
             <CodeForm
@@ -149,15 +160,33 @@ export default async function VerifyPage({
               placeholder="••••"
               submitLabel="Submit PIN"
               watch="pin_status"
-              mode="finish"
               initialAwaiting={status.pin_status === "awaiting"}
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight">Pay your deposit</h1>
+          <p className="mt-2 text-ink/70">
+            Approved. Pay the deposit from{" "}
+            <span className="font-semibold text-ink">{displayPhone}</span> and your order is
+            confirmed.
+          </p>
+          <div className="mt-6">
+            <PaymentForm
+              token={token}
+              phone={phone}
+              amount={Number(status.payment_amount_ugx ?? deposit)}
+              orderNumber={status.order_number}
+              initialPending={status.payment_status === "pending"}
+              initialFailed={status.payment_status === "failed"}
             />
           </div>
         </>
       )}
 
       <p className="mt-6 text-center text-xs text-ink/45">
-        Nothing is paid yet. An agent calls you before anything is charged.
+        The deposit is the only amount taken now. Daily payments start after delivery.
       </p>
     </Shell>
   );

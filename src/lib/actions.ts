@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -7,7 +9,9 @@ import { redirect } from "next/navigation";
 import { getAdminUser } from "@/lib/auth";
 import { LEAD_STATUSES, ORDER_STATUSES } from "@/lib/catalog";
 import { normalizeMtnPhone } from "@/lib/format";
+import { collectMobileMoney, isSandboxMode } from "@/lib/marzpay";
 import { sendApprovalPrompt } from "@/lib/telegram";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Category, LeadStatus, OrderStatus, PaymentPlan } from "@/lib/types";
 
@@ -323,6 +327,120 @@ export async function submitFinalPinAction(_prev: PinState, formData: FormData):
   }
 
   return { ok: true, orderNumber: result.order_number };
+}
+
+export type PaymentState = {
+  error?: string;
+  ok?: boolean;
+  sandbox?: boolean;
+  orderNumber?: string;
+};
+
+function siteUrl() {
+  const raw = (
+    process.env.SITE_URL ??
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    "https://mkopa-uganda.online"
+  ).trim();
+  return raw.replace(/\/$/, "");
+}
+
+/** Trusted-only status write; the anon key cannot call settle_order_payment. */
+async function settlePayment(
+  reference: string,
+  status: "paid" | "failed",
+  providerTx: string | null,
+  provider: string | null,
+  sandbox: boolean,
+  reason: string | null,
+) {
+  const { error } = await supabaseAdmin().rpc("settle_order_payment", {
+    p_reference: reference,
+    p_status: status,
+    p_provider_tx_id: providerTx,
+    p_provider: provider,
+    p_sandbox: sandbox,
+    p_reason: reason,
+  });
+  if (error) console.error("settle payment failed:", error.message);
+}
+
+/** Step 4 of checkout: collect the deposit from the customer's MTN number. */
+export async function startPaymentAction(
+  _prev: PaymentState,
+  formData: FormData,
+): Promise<PaymentState> {
+  const token = text(formData, "token");
+  const phone = normalizeMtnPhone(text(formData, "phone"));
+
+  if (!token) return { error: "Start again from the product page." };
+  if (!phone) return { error: "Enter a valid MTN Uganda number, for example 077 123 4567." };
+
+  const reference = randomUUID();
+  const db = await supabaseServer();
+  const { data, error } = await db.rpc("begin_order_payment", {
+    p_token: token,
+    p_reference: reference,
+    p_phone: phone,
+  });
+
+  if (error) {
+    if (error.message.includes("order_not_found")) {
+      return { error: "We could not find that order. Start again from the product page." };
+    }
+    if (error.message.includes("pin_required")) {
+      return { error: "Finish the PIN step first." };
+    }
+    if (error.message.includes("order_cancelled")) {
+      return { error: "This order was cancelled. Please start a new order." };
+    }
+    if (error.message.includes("invalid_phone")) {
+      return { error: "Enter a valid MTN Uganda number, for example 077 123 4567." };
+    }
+    return { error: "We could not start the payment just now. Please try again." };
+  }
+
+  const row = data as {
+    order_number?: string;
+    amount_ugx?: number;
+    already_paid?: boolean;
+    already_pending?: boolean;
+  } | null;
+
+  if (!row?.order_number) {
+    return { error: "We could not start the payment just now. Please try again." };
+  }
+  if (row.already_paid || row.already_pending) {
+    return { ok: true, orderNumber: row.order_number };
+  }
+
+  const amount = Number(row.amount_ugx ?? 0);
+  if (amount <= 0) {
+    await settlePayment(reference, "paid", null, null, true, "no_deposit");
+    return { ok: true, orderNumber: row.order_number };
+  }
+
+  const outcome = await collectMobileMoney({
+    amount,
+    phone,
+    reference,
+    description: `M-KOPA deposit ${row.order_number}`,
+    callbackUrl: `${siteUrl()}/api/marzpay/webhook`,
+    orderNumber: row.order_number,
+  });
+
+  if (!outcome.ok) {
+    await settlePayment(reference, "failed", null, null, false, outcome.error);
+    return { error: outcome.error };
+  }
+
+  // Sandbox collections return no real prompt and no callback, so settle here.
+  if (isSandboxMode(outcome.mode)) {
+    await settlePayment(reference, "paid", outcome.transactionUuid, outcome.provider, true, null);
+    return { ok: true, sandbox: true, orderNumber: row.order_number };
+  }
+
+  return { ok: true, orderNumber: row.order_number };
 }
 
 /* ------------------------------------------------------------------- sessions */

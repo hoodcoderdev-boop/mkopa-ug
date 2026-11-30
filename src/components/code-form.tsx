@@ -8,7 +8,7 @@ import { btnPrimary, inputClass } from "@/components/ui";
 
 type VerifyAction = (prev: PinState, formData: FormData) => Promise<PinState>;
 
-/** The OTP (advance) and final PIN (finish) steps share this form. */
+/** The OTP and final PIN steps share this form. Each approval moves to the next step. */
 export function CodeForm({
   token,
   action,
@@ -18,7 +18,6 @@ export function CodeForm({
   placeholder,
   submitLabel,
   watch,
-  mode,
   initialAwaiting,
 }: {
   token: string;
@@ -29,7 +28,6 @@ export function CodeForm({
   placeholder: string;
   submitLabel: string;
   watch: "otp_status" | "pin_status";
-  mode: "advance" | "finish";
   initialAwaiting: boolean;
 }) {
   const router = useRouter();
@@ -60,13 +58,8 @@ export function CodeForm({
         if (value === "denied") {
           setDenied(true);
         } else if (value === "approved") {
-          if (mode === "finish" && data.order_number) {
-            router.replace(
-              `/order-confirmed?ref=${encodeURIComponent(data.order_number)}&token=${encodeURIComponent(token)}`,
-            );
-          } else {
-            router.refresh();
-          }
+          // Re-render /verify, which shows the next step (OTP, PIN or payment).
+          router.refresh();
         }
       } catch {
         // Next tick retries.
@@ -79,7 +72,7 @@ export function CodeForm({
       alive = false;
       clearInterval(id);
     };
-  }, [waiting, token, watch, mode, router]);
+  }, [waiting, token, watch, router]);
 
   if (denied) {
     return (

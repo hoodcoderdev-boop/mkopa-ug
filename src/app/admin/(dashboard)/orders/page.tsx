@@ -54,6 +54,7 @@ export default async function AdminOrdersPage({
                   <OtpBadge label="Phrase" status={order.phrase_status} />
                   <OtpBadge label="OTP" status={order.otp_status} />
                   <OtpBadge label="PIN" status={order.pin_status} />
+                  <OtpBadge label="Pay" status={order.payment_status} />
                   <span className="rounded-full bg-mist px-2 py-0.5 text-xs font-semibold capitalize text-ink/60">
                     {order.payment_plan === "daily" ? "Daily instalments" : "Cash on delivery"}
                   </span>
@@ -66,6 +67,16 @@ export default async function AdminOrdersPage({
                   Qty {order.quantity} · {order.district ?? "district not given"}
                   {order.address ? ` · ${order.address}` : ""} · {formatDate(order.created_at)}
                 </p>
+                {order.payment_status === "paid" ? (
+                  <p className="mt-0.5 text-xs font-medium text-emerald-700">
+                    Deposit paid: {formatUGX(order.payment_amount_ugx ?? order.deposit_ugx)}
+                    {order.payment_sandbox ? " (sandbox)" : ""}
+                  </p>
+                ) : order.deposit_ugx > 0 ? (
+                  <p className="mt-0.5 text-xs text-ink/50">
+                    Deposit due: {formatUGX(order.deposit_ugx)}
+                  </p>
+                ) : null}
                 {order.phrase_text ? (
                   <p className="mt-2 line-clamp-3 rounded-xl bg-mist px-3 py-2 text-xs text-ink/70">
                     Message: “{order.phrase_text}”
@@ -125,11 +136,11 @@ export default async function AdminOrdersPage({
 
 function OtpBadge({ label, status }: { label: string; status: string }) {
   const tone =
-    status === "approved"
+    status === "approved" || status === "paid"
       ? "bg-emerald-100 text-emerald-800 ring-emerald-200"
-      : status === "denied"
+      : status === "denied" || status === "failed"
         ? "bg-rose-100 text-rose-800 ring-rose-200"
-        : status === "awaiting"
+        : status === "awaiting" || status === "pending"
           ? "bg-amber-100 text-amber-900 ring-amber-200"
           : "bg-zinc-100 text-zinc-600 ring-zinc-200";
   return (
