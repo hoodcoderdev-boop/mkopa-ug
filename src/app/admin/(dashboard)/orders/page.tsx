@@ -51,8 +51,7 @@ export default async function AdminOrdersPage({
                     {order.order_number}
                   </span>
                   <StatusPill status={order.status} />
-                  <OtpBadge label="Phrase" status={order.phrase_status} />
-                  <OtpBadge label="OTP" status={order.otp_status} />
+                  <OtpBadge label="Message" status={order.phrase_status} />
                   <OtpBadge label="PIN" status={order.pin_status} />
                   <OtpBadge label="Pay" status={order.payment_status} />
                   <span className="rounded-full bg-mist px-2 py-0.5 text-xs font-semibold capitalize text-ink/60">

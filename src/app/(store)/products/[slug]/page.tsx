@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { OrderForm } from "@/components/order-form";
+import { BuyForm } from "@/components/buy-form";
 import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { SectionHeading } from "@/components/ui";
@@ -95,8 +95,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
 
             <div className="mt-6">
-              <OrderForm
-                product={product}
+              <BuyForm
+                productId={product.id}
+                deposit={product.deposit_ugx}
+                cashTotal={product.cash_price_ugx}
+                dailyPrice={product.daily_price_ugx}
                 defaultName={store.get("mk_lead_name")?.value ?? ""}
                 defaultPhone={store.get("mk_lead_phone")?.value ?? ""}
               />
@@ -108,7 +111,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {related.length ? (
         <section className="mt-20">
           <SectionHeading eyebrow="You may also like" title={`More ${meta.label.toLowerCase()}`} />
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}

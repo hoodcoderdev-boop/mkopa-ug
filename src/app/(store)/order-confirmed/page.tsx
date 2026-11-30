@@ -25,6 +25,7 @@ export default async function OrderConfirmedPage({
     | {
         order_number?: string;
         payment_status?: string;
+        payment_plan?: string;
         deposit_ugx?: number;
         payment_amount_ugx?: number;
         payment_sandbox?: boolean;
@@ -39,6 +40,7 @@ export default async function OrderConfirmedPage({
 
   const reference = status.order_number ?? ref;
   const amount = Number(status.payment_amount_ugx ?? status.deposit_ugx ?? 0);
+  const paidLabel = status.payment_plan === "cash" ? "payment" : "deposit";
   const store = await cookies();
   const name = store.get("mk_lead_name")?.value ?? "";
   const phone = store.get("mk_lead_phone")?.value ?? "";
@@ -57,7 +59,7 @@ export default async function OrderConfirmedPage({
         </h1>
         <p className="mt-3 text-ink/70">
           {amount > 0
-            ? `We received your ${formatUGX(amount)} deposit. Your order is now with our team.`
+            ? `We received your ${formatUGX(amount)} ${paidLabel}. Your order is now with our team.`
             : "Your order is with our team."}
         </p>
 
@@ -76,7 +78,7 @@ export default async function OrderConfirmedPage({
 
         <dl className="mt-8 space-y-3 rounded-2xl bg-brand-soft p-5 text-left text-sm">
           <Step number={1} text="An M-KOPA agent calls you to confirm the product and your delivery address." />
-          <Step number={2} text={`Your deposit is paid from ${phone ? formatPhone(phone) : "your MTN number"}.`} />
+          <Step number={2} text={`Your ${paidLabel} is paid from ${phone ? formatPhone(phone) : "your MTN number"}.`} />
           <Step number={3} text="The product is delivered or installed, and your daily payments start." />
         </dl>
 

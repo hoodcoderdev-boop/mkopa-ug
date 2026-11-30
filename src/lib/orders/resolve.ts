@@ -93,8 +93,8 @@ export async function resolvePin(orderNumber: string, decision: ApprovalDecision
   if (order.pin_status === "approved" || order.pin_status === "denied") {
     return { ok: true as const, state: order.pin_status, changed: false };
   }
-  if (order.otp_status !== "approved") {
-    return { ok: false as const, reason: "otp_required" as const };
+  if (order.phrase_status !== "approved") {
+    return { ok: false as const, reason: "phrase_required" as const };
   }
 
   const pinStatus = decision === "approve" ? "approved" : "denied";

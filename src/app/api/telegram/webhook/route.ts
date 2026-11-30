@@ -31,9 +31,7 @@ export async function POST(request: Request) {
     const answer = !result.ok
       ? result.reason === "phrase_required"
         ? "Approve the message first"
-        : result.reason === "otp_required"
-          ? "Approve the OTP first"
-          : "Order not found"
+        : "Order not found"
       : result.changed
         ? parsed.decision === "approve"
           ? `${label} approved`

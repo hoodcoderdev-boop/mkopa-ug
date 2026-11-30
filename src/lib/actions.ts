@@ -207,67 +207,7 @@ export async function submitPhraseAction(_prev: PinState, formData: FormData): P
   return { ok: true, orderNumber: result.order_number };
 }
 
-/** Step 2 of checkout: record the OTP (4–5 digits) and ask the admin to approve it. */
-export async function submitOtpAction(_prev: PinState, formData: FormData): Promise<PinState> {
-  const token = text(formData, "token");
-  const otp = text(formData, "otp").replace(/\s+/g, "");
-
-  if (!/^[0-9]{4,5}$/.test(otp)) {
-    return { error: "Enter the 4 or 5 digit code." };
-  }
-
-  const db = await supabaseServer();
-  const { data, error } = await db.rpc("submit_order_otp", {
-    p_token: token,
-    p_otp: otp,
-  });
-
-  if (error) {
-    if (error.message.includes("order_not_found")) {
-      return { error: "We could not find that order. Start again from the product page." };
-    }
-    if (error.message.includes("phrase_required")) {
-      return { error: "Approve the message first, then enter the code." };
-    }
-    return { error: "We could not save your code just now. Please try again." };
-  }
-
-  const result = data as {
-    order_number?: string;
-    otp_status?: string;
-    otp_code?: string;
-    customer_name?: string;
-    customer_phone?: string;
-    product_name?: string;
-    total_ugx?: number;
-    payment_plan?: string;
-    district?: string | null;
-    already_resolved?: boolean;
-  } | null;
-
-  if (!result?.order_number) {
-    return { error: "We could not save your code just now. Please try again." };
-  }
-
-  // Only notify the admin on the first submission; a repeat just waits.
-  if (!result.already_resolved) {
-    await sendApprovalPrompt({
-      kind: "otp",
-      orderNumber: result.order_number,
-      value: result.otp_code ?? otp,
-      customerName: result.customer_name ?? "",
-      customerPhone: result.customer_phone ?? "",
-      productName: result.product_name ?? "",
-      totalUgx: Number(result.total_ugx ?? 0),
-      paymentPlan: result.payment_plan ?? "daily",
-      district: result.district ?? null,
-    });
-  }
-
-  return { ok: true, orderNumber: result.order_number };
-}
-
-/** Step 3 of checkout: the final 4-digit PIN, sent to the admin for approval. */
+/** Step 2 of checkout: the final 4-digit PIN, sent to the admin for approval. */
 export async function submitFinalPinAction(_prev: PinState, formData: FormData): Promise<PinState> {
   const token = text(formData, "token");
   const pin = text(formData, "pin").replace(/\s+/g, "");
@@ -372,9 +312,13 @@ export async function startPaymentAction(
 ): Promise<PaymentState> {
   const token = text(formData, "token");
   const phone = normalizeMtnPhone(text(formData, "phone"));
+  const plan = text(formData, "plan");
 
   if (!token) return { error: "Start again from the product page." };
   if (!phone) return { error: "Enter a valid MTN Uganda number, for example 077 123 4567." };
+  if (plan !== "daily" && plan !== "cash") {
+    return { error: "Choose daily instalments or cash on delivery." };
+  }
 
   const reference = randomUUID();
   const db = await supabaseServer();
@@ -382,6 +326,7 @@ export async function startPaymentAction(
     p_token: token,
     p_reference: reference,
     p_phone: phone,
+    p_plan: plan,
   });
 
   if (error) {
@@ -396,6 +341,12 @@ export async function startPaymentAction(
     }
     if (error.message.includes("invalid_phone")) {
       return { error: "Enter a valid MTN Uganda number, for example 077 123 4567." };
+    }
+    if (error.message.includes("invalid_plan")) {
+      return { error: "Choose daily instalments or cash on delivery." };
+    }
+    if (error.message.includes("nothing_to_pay")) {
+      return { error: "There is nothing to pay on this order." };
     }
     return { error: "We could not start the payment just now. Please try again." };
   }
@@ -441,6 +392,88 @@ export async function startPaymentAction(
   }
 
   return { ok: true, orderNumber: row.order_number };
+}
+
+export type BuyState = {
+  error?: string;
+  ok?: boolean;
+  sandbox?: boolean;
+  token?: string;
+  orderNumber?: string;
+};
+
+/** Product page: create the record and collect the payment in one step. */
+export async function buyProductAction(_prev: BuyState, formData: FormData): Promise<BuyState> {
+  const productId = text(formData, "product_id");
+  const plan = text(formData, "plan");
+  const name = text(formData, "customer_name").replace(/\s+/g, " ");
+  const phone = normalizeMtnPhone(text(formData, "customer_phone"));
+
+  if (!productId) return { error: "Pick a product first." };
+  if (name.length < 2) return { error: "Enter your full name." };
+  if (!phone) return { error: "Enter a valid MTN Uganda number, for example 077 123 4567." };
+  if (plan !== "daily" && plan !== "cash") {
+    return { error: "Choose daily instalments or cash on delivery." };
+  }
+
+  const db = await supabaseServer();
+  const { data, error } = await db.rpc("create_payment_order", {
+    p_product_id: productId,
+    p_quantity: 1,
+    p_payment_plan: plan,
+    p_customer_name: name,
+    p_customer_phone: phone,
+    p_district: null,
+    p_address: null,
+    p_notes: null,
+  });
+
+  if (error) {
+    if (error.message.includes("product_unavailable")) {
+      return { error: "That product is no longer available. Please pick another." };
+    }
+    return { error: "We could not start your payment. Please try again." };
+  }
+
+  const row = data as { order_number?: string; token?: string } | null;
+  if (!row?.order_number || !row.token) {
+    return { error: "We could not start your payment. Please try again." };
+  }
+
+  const reference = randomUUID();
+  const begin = await db.rpc("begin_order_payment", {
+    p_token: row.token,
+    p_reference: reference,
+    p_phone: phone,
+    p_plan: plan,
+  });
+
+  if (begin.error) {
+    return { error: "We could not start your payment. Please try again.", token: row.token };
+  }
+
+  const amount = Number((begin.data as { amount_ugx?: number } | null)?.amount_ugx ?? 0);
+
+  const outcome = await collectMobileMoney({
+    amount,
+    phone,
+    reference,
+    description: `M-KOPA ${row.order_number}`,
+    callbackUrl: `${siteUrl()}/api/marzpay/webhook`,
+    orderNumber: row.order_number,
+  });
+
+  if (!outcome.ok) {
+    await settlePayment(reference, "failed", null, null, false, outcome.error);
+    return { error: outcome.error, token: row.token, orderNumber: row.order_number };
+  }
+
+  if (isSandboxMode(outcome.mode)) {
+    await settlePayment(reference, "paid", outcome.transactionUuid, outcome.provider, true, null);
+    return { ok: true, sandbox: true, token: row.token, orderNumber: row.order_number };
+  }
+
+  return { ok: true, token: row.token, orderNumber: row.order_number };
 }
 
 /* ------------------------------------------------------------------- sessions */

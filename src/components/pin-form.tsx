@@ -3,40 +3,17 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import type { PinState } from "@/lib/actions";
+import { submitFinalPinAction, type PinState } from "@/lib/actions";
 import { btnPrimary, inputClass } from "@/components/ui";
 
-type VerifyAction = (prev: PinState, formData: FormData) => Promise<PinState>;
-
-/** The OTP and final PIN steps share this form. Each approval moves to the next step. */
-export function CodeForm({
-  token,
-  action,
-  field,
-  minLength,
-  maxLength,
-  placeholder,
-  submitLabel,
-  watch,
-  initialAwaiting,
-}: {
-  token: string;
-  action: VerifyAction;
-  field: "otp" | "pin";
-  minLength: number;
-  maxLength: number;
-  placeholder: string;
-  submitLabel: string;
-  watch: "otp_status" | "pin_status";
-  initialAwaiting: boolean;
-}) {
+/** The final 4-digit PIN; the admin approves it in Telegram before payment. */
+export function PinForm({ token, initialAwaiting }: { token: string; initialAwaiting: boolean }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<PinState, FormData>(action, {});
+  const [state, formAction, pending] = useActionState<PinState, FormData>(submitFinalPinAction, {});
   const [denied, setDenied] = useState(false);
 
   const waiting = initialAwaiting || Boolean(state.ok);
 
-  // Advance to the next step, or jump to the success page, once approved.
   useEffect(() => {
     if (!waiting) return;
     let alive = true;
@@ -47,18 +24,13 @@ export function CodeForm({
           cache: "no-store",
         });
         if (!res.ok) return;
-        const data = (await res.json()) as {
-          order_number?: string;
-          otp_status?: string;
-          pin_status?: string;
-        };
+        const data = (await res.json()) as { pin_status?: string };
         if (!alive) return;
 
-        const value = watch === "pin_status" ? data.pin_status : data.otp_status;
-        if (value === "denied") {
+        if (data.pin_status === "denied") {
           setDenied(true);
-        } else if (value === "approved") {
-          // Re-render /verify, which shows the next step (OTP, PIN or payment).
+        } else if (data.pin_status === "approved") {
+          // Re-render /verify, which shows the payment step.
           router.refresh();
         }
       } catch {
@@ -72,12 +44,12 @@ export function CodeForm({
       alive = false;
       clearInterval(id);
     };
-  }, [waiting, token, watch, router]);
+  }, [waiting, token, router]);
 
   if (denied) {
     return (
       <div className="rounded-2xl bg-rose-50 p-6 text-center ring-1 ring-rose-200">
-        <p className="font-semibold text-rose-900">That was not approved.</p>
+        <p className="font-semibold text-rose-900">That PIN was not approved.</p>
         <p className="mt-2 text-sm text-rose-800/80">
           Nothing has been charged. Call 0770 000 000 and an agent will help you finish the order.
         </p>
@@ -93,9 +65,9 @@ export function CodeForm({
             <path d="M21 12a9 9 0 1 1-6.2-8.56" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
         </span>
-        <p className="mt-4 font-semibold text-ink">Waiting for approval…</p>
+        <p className="mt-4 font-semibold text-ink">Waiting for approval...</p>
         <p className="mt-1 text-sm text-ink/65">
-          Our team is checking it. Keep this page open — the next step opens on its own.
+          Our team is checking your PIN. Keep this page open — the payment step opens on its own.
         </p>
       </div>
     );
@@ -106,23 +78,20 @@ export function CodeForm({
       <input type="hidden" name="token" value={token} />
 
       <div>
-        <label
-          htmlFor={field}
-          className="block text-xs font-semibold uppercase tracking-wide text-ink/55"
-        >
-          {minLength === maxLength ? `${maxLength} digit code` : `${minLength} or ${maxLength} digit code`}
+        <label htmlFor="pin" className="block text-xs font-semibold uppercase tracking-wide text-ink/55">
+          4 digit PIN
         </label>
         <input
-          id={field}
-          name={field}
+          id="pin"
+          name="pin"
           inputMode="numeric"
           autoComplete="one-time-code"
-          pattern={`[0-9]{${minLength},${maxLength}}`}
-          minLength={minLength}
-          maxLength={maxLength}
+          pattern="[0-9]{4}"
+          minLength={4}
+          maxLength={4}
           required
           autoFocus
-          placeholder={placeholder}
+          placeholder="••••"
           className={`${inputClass} mt-1.5 text-center text-2xl tracking-[0.5em]`}
         />
       </div>
@@ -134,7 +103,7 @@ export function CodeForm({
       ) : null}
 
       <button type="submit" disabled={pending} className={`${btnPrimary} w-full`}>
-        {pending ? "Sending…" : submitLabel}
+        {pending ? "Sending..." : "Submit PIN"}
       </button>
     </form>
   );

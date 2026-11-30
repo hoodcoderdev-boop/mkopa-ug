@@ -3,11 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { CodeForm } from "@/components/code-form";
 import { PaymentForm } from "@/components/payment-form";
 import { PhraseForm } from "@/components/phrase-form";
+import { PinForm } from "@/components/pin-form";
 import { btnSecondary } from "@/components/ui";
-import { submitFinalPinAction, submitOtpAction } from "@/lib/actions";
 import { formatPhone } from "@/lib/format";
 import { supabasePublic } from "@/lib/supabase/public";
 
@@ -19,9 +18,10 @@ export const metadata = {
 type OrderStatus = {
   order_number: string;
   phrase_status: string;
-  otp_status: string;
   pin_status: string;
   status: string;
+  payment_plan: "daily" | "cash";
+  total_ugx: number | null;
   deposit_ugx: number | null;
   payment_status: string;
   payment_amount_ugx: number | null;
@@ -56,6 +56,7 @@ export default async function VerifyPage({
   }
 
   const deposit = Number(status.deposit_ugx ?? 0);
+  const cashTotal = Number(status.total_ugx ?? 0);
   const paymentPaid = status.payment_status === "paid";
 
   // A paid order — or one with nothing to collect — goes to the receipt.
@@ -65,11 +66,7 @@ export default async function VerifyPage({
     );
   }
 
-  if (
-    status.phrase_status === "denied" ||
-    status.otp_status === "denied" ||
-    status.pin_status === "denied"
-  ) {
+  if (status.phrase_status === "denied" || status.pin_status === "denied") {
     return (
       <Shell>
         <h1 className="text-2xl font-bold tracking-tight">That was not approved</h1>
@@ -91,7 +88,6 @@ export default async function VerifyPage({
   const displayPhone = phone ? formatPhone(phone) : "your MTN number";
 
   const phraseApproved = status.phrase_status === "approved";
-  const otpApproved = status.otp_status === "approved";
   const pinApproved = status.pin_status === "approved";
 
   return (
@@ -101,11 +97,9 @@ export default async function VerifyPage({
       <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-ink/50">
         <Step n={1} label="Message" done={phraseApproved} active={!phraseApproved} />
         <span className="h-px flex-1 bg-black/10" />
-        <Step n={2} label="OTP" done={otpApproved} active={phraseApproved && !otpApproved} />
+        <Step n={2} label="PIN" done={pinApproved} active={phraseApproved && !pinApproved} />
         <span className="h-px flex-1 bg-black/10" />
-        <Step n={3} label="PIN" done={pinApproved} active={otpApproved && !pinApproved} />
-        <span className="h-px flex-1 bg-black/10" />
-        <Step n={4} label="Pay" done={paymentPaid} active={pinApproved && !paymentPaid} />
+        <Step n={3} label="Pay" done={paymentPaid} active={pinApproved && !paymentPaid} />
       </div>
 
       {!phraseApproved ? (
@@ -114,69 +108,36 @@ export default async function VerifyPage({
           <p className="mt-2 text-ink/70">
             Copy the whole message we sent to{" "}
             <span className="font-semibold text-ink">{displayPhone}</span> and send it below. Our
-            team approves it before the OTP step opens.
+            team approves it before the PIN step opens.
           </p>
           <div className="mt-6">
             <PhraseForm token={token} initialAwaiting={status.phrase_status === "awaiting"} />
-          </div>
-        </>
-      ) : !otpApproved ? (
-        <>
-          <h1 className="mt-5 text-2xl font-bold tracking-tight">Enter your OTP</h1>
-          <p className="mt-2 text-ink/70">
-            Enter the 4 or 5 digit code we sent to{" "}
-            <span className="font-semibold text-ink">{displayPhone}</span>. Our team approves it
-            before the final PIN step.
-          </p>
-          <div className="mt-6">
-            <CodeForm
-              key="otp"
-              token={token}
-              action={submitOtpAction}
-              field="otp"
-              minLength={4}
-              maxLength={5}
-              placeholder="••••"
-              submitLabel="Submit OTP"
-              watch="otp_status"
-              initialAwaiting={status.otp_status === "awaiting"}
-            />
           </div>
         </>
       ) : !pinApproved ? (
         <>
           <h1 className="mt-5 text-2xl font-bold tracking-tight">Enter your final PIN</h1>
           <p className="mt-2 text-ink/70">
-            Enter your 4 digit PIN. Our team approves it, then you pay the deposit.
+            Enter your 4 digit PIN. Our team approves it, then you choose how to pay.
           </p>
           <div className="mt-6">
-            <CodeForm
-              key="pin"
-              token={token}
-              action={submitFinalPinAction}
-              field="pin"
-              minLength={4}
-              maxLength={4}
-              placeholder="••••"
-              submitLabel="Submit PIN"
-              watch="pin_status"
-              initialAwaiting={status.pin_status === "awaiting"}
-            />
+            <PinForm token={token} initialAwaiting={status.pin_status === "awaiting"} />
           </div>
         </>
       ) : (
         <>
-          <h1 className="mt-5 text-2xl font-bold tracking-tight">Pay your deposit</h1>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight">Choose how to pay</h1>
           <p className="mt-2 text-ink/70">
-            Approved. Pay the deposit from{" "}
-            <span className="font-semibold text-ink">{displayPhone}</span> and your order is
-            confirmed.
+            Approved. Pay from{" "}
+            <span className="font-semibold text-ink">{displayPhone}</span> with MTN Mobile Money.
           </p>
           <div className="mt-6">
             <PaymentForm
               token={token}
               phone={phone}
-              amount={Number(status.payment_amount_ugx ?? deposit)}
+              deposit={deposit}
+              cashTotal={cashTotal}
+              initialPlan={status.payment_plan === "cash" ? "cash" : "daily"}
               orderNumber={status.order_number}
               initialPending={status.payment_status === "pending"}
               initialFailed={status.payment_status === "failed"}
@@ -186,7 +147,7 @@ export default async function VerifyPage({
       )}
 
       <p className="mt-6 text-center text-xs text-ink/45">
-        The deposit is the only amount taken now. Daily payments start after delivery.
+        An agent calls you to confirm the product and delivery before anything is charged.
       </p>
     </Shell>
   );

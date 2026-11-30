@@ -6,31 +6,38 @@ import { useRouter } from "next/navigation";
 import { startPaymentAction, type PaymentState } from "@/lib/actions";
 import { btnPrimary, inputClass } from "@/components/ui";
 import { formatPhone, formatUGX } from "@/lib/format";
+import type { PaymentPlan } from "@/lib/types";
 
 /**
- * Collects the deposit. A live collection shows a waiting screen until MarzPay's
- * webhook marks the order paid; the page then jumps to the receipt.
+ * Collects the deposit (instalments) or the full price (cash) with MarzPay. A
+ * live collection waits for the webhook; the page then jumps to the receipt.
  */
 export function PaymentForm({
   token,
   phone,
-  amount,
+  deposit,
+  cashTotal,
+  initialPlan,
   orderNumber,
   initialPending,
   initialFailed,
 }: {
   token: string;
   phone: string;
-  amount: number;
+  deposit: number;
+  cashTotal: number;
+  initialPlan: PaymentPlan;
   orderNumber: string;
   initialPending: boolean;
   initialFailed: boolean;
 }) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState<PaymentState, FormData>(startPaymentAction, {});
+  const [plan, setPlan] = useState<PaymentPlan>(initialPlan);
   const [pollFailed, setPollFailed] = useState(false);
   const [pollSandbox, setPollSandbox] = useState(false);
 
+  const amount = plan === "cash" ? cashTotal : deposit;
   const actionFailed = state.error ?? null;
   const actionOk = Boolean(state.ok);
   const waiting = (initialPending || actionOk) && !pollFailed && !actionFailed;
@@ -109,21 +116,30 @@ export function PaymentForm({
   }
 
   return (
-    <form
-      action={formAction}
-      onSubmit={() => setPollFailed(false)}
-      className="space-y-4"
-    >
+    <form action={formAction} onSubmit={() => setPollFailed(false)} className="space-y-5">
       <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="plan" value={plan} />
 
-      <div className="rounded-2xl bg-mist p-4">
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-ink/60">Deposit to pay</span>
-          <span className="text-lg font-bold">{formatUGX(amount)}</span>
+      <div>
+        <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink/55">
+          How do you want to pay?
+        </span>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <PlanOption
+            checked={plan === "daily"}
+            onSelect={() => setPlan("daily")}
+            title="Instalments"
+            subtitle="Small deposit now, then daily"
+            amount={`${formatUGX(deposit)} today`}
+          />
+          <PlanOption
+            checked={plan === "cash"}
+            onSelect={() => setPlan("cash")}
+            title="Cash pay"
+            subtitle="Pay the full price at once"
+            amount={`${formatUGX(cashTotal)} today`}
+          />
         </div>
-        <p className="mt-1 text-xs text-ink/50">
-          This is the deposit only. Your daily payments start after delivery.
-        </p>
       </div>
 
       <div>
@@ -143,6 +159,18 @@ export function PaymentForm({
         />
       </div>
 
+      <div className="rounded-2xl bg-mist p-4">
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-ink/60">{plan === "cash" ? "Full price" : "Deposit"} to pay</span>
+          <span className="text-lg font-bold">{formatUGX(amount)}</span>
+        </div>
+        <p className="mt-1 text-xs text-ink/50">
+          {plan === "cash"
+            ? "One payment for the whole product."
+            : "The deposit only. Daily payments start after delivery."}
+        </p>
+      </div>
+
       {failed && message ? (
         <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 ring-1 ring-rose-200">
           {message}
@@ -157,5 +185,41 @@ export function PaymentForm({
         You will get a prompt on your phone. Enter your MTN MoMo PIN to approve.
       </p>
     </form>
+  );
+}
+
+function PlanOption({
+  checked,
+  onSelect,
+  title,
+  subtitle,
+  amount,
+}: {
+  checked: boolean;
+  onSelect: () => void;
+  title: string;
+  subtitle: string;
+  amount: string;
+}) {
+  return (
+    <label
+      className={`cursor-pointer rounded-2xl border p-3.5 transition ${
+        checked
+          ? "border-brand bg-white shadow-sm ring-2 ring-brand/25"
+          : "border-black/10 bg-white/60 hover:border-brand/40"
+      }`}
+    >
+      <input type="radio" name="plan_choice" className="sr-only" checked={checked} onChange={onSelect} />
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-ink">{title}</span>
+        <span
+          className={`h-4 w-4 shrink-0 rounded-full border-2 ${
+            checked ? "border-brand bg-brand" : "border-black/20"
+          }`}
+        />
+      </span>
+      <span className="mt-1 block text-xs text-ink/60">{subtitle}</span>
+      <span className="mt-2 block text-sm font-bold text-brand-dark">{amount}</span>
+    </label>
   );
 }

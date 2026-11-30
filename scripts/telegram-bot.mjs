@@ -123,9 +123,7 @@ async function handleUpdate(update) {
   const answer = !result.ok
     ? result.reason === "phrase_required"
       ? "Approve the message first"
-      : result.reason === "otp_required"
-        ? "Approve the OTP first"
-        : "Order not found"
+      : "Order not found"
     : result.changed
       ? `${label} ${decision === "approve" ? "approved" : "denied"}`
       : "Already resolved";

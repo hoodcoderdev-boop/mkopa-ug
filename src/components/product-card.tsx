@@ -12,33 +12,37 @@ export function ProductCard({ product }: { product: Product }) {
     >
       <ProductImage product={product} className="aspect-[4/3] w-full" />
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
         <div>
-          <h3 className="text-[0.95rem] font-semibold leading-snug text-ink group-hover:text-brand-dark">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-brand-dark sm:text-[0.95rem]">
             {product.name}
           </h3>
           {product.tagline ? (
-            <p className="mt-1 line-clamp-2 text-sm text-ink/60">{product.tagline}</p>
+            <p className="mt-1 hidden line-clamp-2 text-sm text-ink/60 sm:block">{product.tagline}</p>
           ) : null}
         </div>
 
-        <div className="mt-auto border-t border-dashed border-black/10 pt-3 text-sm">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="text-ink/50">
+        <div className="mt-auto border-t border-dashed border-black/10 pt-2 text-[11px] leading-tight sm:pt-3 sm:text-sm">
+          <div className="flex items-baseline justify-between gap-1.5">
+            <span className="shrink-0 text-ink/50">
               Total
               {product.daily_price_ugx ? (
-                <span className="text-ink/35"> · {termMonths(product.term_days)} mo</span>
+                <span className="hidden text-ink/35 sm:inline"> · {termMonths(product.term_days)} mo</span>
               ) : null}
             </span>
-            <span className="font-semibold text-ink">{formatUGX(product.cash_price_ugx)}</span>
+            <span className="truncate text-right font-semibold text-ink">
+              {formatUGX(product.cash_price_ugx)}
+            </span>
           </div>
-          <div className="mt-1 flex items-baseline justify-between gap-3">
-            <span className="text-ink/50">Deposit</span>
-            <span className="font-semibold text-ink">{formatUGX(product.deposit_ugx)}</span>
+          <div className="mt-1 flex items-baseline justify-between gap-1.5">
+            <span className="shrink-0 text-ink/50">Deposit</span>
+            <span className="truncate text-right font-semibold text-ink">
+              {formatUGX(product.deposit_ugx)}
+            </span>
           </div>
-          <div className="mt-1 flex items-baseline justify-between gap-3">
-            <span className="text-brand-dark/70">Per day</span>
-            <span className="font-semibold text-brand-dark">
+          <div className="mt-1 flex items-baseline justify-between gap-1.5">
+            <span className="shrink-0 text-brand-dark/70">Per day</span>
+            <span className="truncate text-right font-semibold text-brand-dark">
               {product.daily_price_ugx ? formatUGX(product.daily_price_ugx) : "cash only"}
             </span>
           </div>
