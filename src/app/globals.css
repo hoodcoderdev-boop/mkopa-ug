@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* M-KOPA brand, sampled from the logo: #3bb54a */
+  --color-brand: #3bb54a;
+  --color-brand-dark: #2c8c39;
+  --color-brand-deep: #0a2e17;
+  --color-brand-soft: #eaf7ec;
+  --color-sun: #ffc53d;
+  --color-sun-soft: #fff6e0;
+  --color-ink: #0b1411;
+  --color-mist: #f4f7f5;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --radius-card: 1.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-mist);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin brand rule used under section headings. */
+@utility rule-brand {
+  background-image: linear-gradient(90deg, var(--color-brand), var(--color-sun));
 }

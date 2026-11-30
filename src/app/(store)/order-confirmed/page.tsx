@@ -1,0 +1,92 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { btnPrimary, btnSecondary } from "@/components/ui";
+import { formatPhone } from "@/lib/format";
+import { supabasePublic } from "@/lib/supabase/public";
+
+export const metadata = {
+  title: "Order received",
+  robots: { index: false },
+};
+
+
+export default async function OrderConfirmedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ref?: string; token?: string }>;
+}) {
+  const { ref, token } = await searchParams;
+
+  // Only an approved order may see this page. Everyone else goes back to /verify.
+  if (!token) redirect("/");
+  const { data } = await supabasePublic().rpc("get_order_status", { p_token: token });
+  const status = data as { order_number?: string; pin_status?: string } | null;
+  if (!status || status.pin_status !== "approved") {
+    redirect(`/verify?token=${encodeURIComponent(token)}`);
+  }
+
+  const reference = status.order_number ?? ref;
+  const store = await cookies();
+  const name = store.get("mk_lead_name")?.value ?? "";
+  const phone = store.get("mk_lead_phone")?.value ?? "";
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+      <div className="rounded-card border border-black/5 bg-white p-8 text-center shadow-sm">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-brand-dark">
+          <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m5 13 4 4L19 7" />
+          </svg>
+        </span>
+
+        <h1 className="mt-5 text-3xl font-bold tracking-tight">
+          Thank you{name ? `, ${name}` : ""}.
+        </h1>
+        <p className="mt-3 text-ink/70">
+          Your order is with our team. Nothing has been paid yet — an agent confirms everything with
+          you first.
+        </p>
+
+        {reference ? (
+          <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-mist px-4 py-2 text-sm">
+            <span className="text-ink/55">Order reference</span>
+            <span className="font-mono font-bold text-brand-deep">{reference}</span>
+          </p>
+        ) : null}
+
+        <dl className="mt-8 space-y-3 rounded-2xl bg-brand-soft p-5 text-left text-sm">
+          <Step number={1} text="An M-KOPA agent calls you to confirm the product, the deposit and your delivery address." />
+          <Step number={2} text={`You pay the deposit with MTN Mobile Money from ${phone ? formatPhone(phone) : "your MTN number"}.`} />
+          <Step number={3} text="The product is delivered or installed, and your daily payments start." />
+        </dl>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/products" className={btnPrimary}>
+            Browse more products
+          </Link>
+          <Link href="/" className={btnSecondary}>
+            Back home
+          </Link>
+        </div>
+      </div>
+
+      <p className="mt-6 text-center text-xs text-ink/50">
+        Keep your reference {reference ? `(${reference})` : ""} — it helps us find your order when you call
+        0770 000 000.
+      </p>
+    </div>
+  );
+}
+
+function Step({ number, text }: { number: number; text: string }) {
+  return (
+    <div className="flex gap-3">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+        {number}
+      </span>
+      <p className="text-ink/75">{text}</p>
+    </div>
+  );
+}

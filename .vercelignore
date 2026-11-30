@@ -1,0 +1,10 @@
+# Never ship local secrets to the build.
+.env*
+.env.local
+
+# Local-only tooling; not needed at runtime.
+scripts/
+supabase/
+
+# Editor / OS noise
+.DS_Store
