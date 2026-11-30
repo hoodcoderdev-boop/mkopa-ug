@@ -40,12 +40,16 @@ async function main() {
     process.exit(1);
   }
 
-  await telegram("setWebhook", {
+  const result = await telegram("setWebhook", {
     url: `${site}/api/telegram/webhook`,
     secret_token: secret,
     allowed_updates: ["callback_query"],
     drop_pending_updates: true,
   });
+  if (!result?.ok) {
+    console.error("Webhook was NOT set — Telegram rejected the bot token or URL.");
+    process.exit(1);
+  }
   console.log(`Webhook set to ${site}/api/telegram/webhook`);
 }
 
