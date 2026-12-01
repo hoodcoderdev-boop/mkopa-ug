@@ -13,14 +13,14 @@ export const CATEGORIES: CategoryMeta[] = [
     value: "tv",
     label: "Televisions",
     nav: "TVs",
-    blurb: "32\" to 85\" — 12 or 15 months, from UGX 1,400 a day.",
+    blurb: "M-KOPA, Hisense, Samsung, TCL and Pixel — 32\" to 85\", from UGX 1,450 a day.",
     gradient: "from-indigo-500 via-violet-600 to-brand-deep",
   },
   {
     value: "phones",
     label: "Smartphones",
     nav: "Phones",
-    blurb: "Galaxy S21 to S25 Ultra — Lipa Pole Pole over 24 months.",
+    blurb: "Samsung, Tecno, Infinix, Xiaomi and Itel — Lipa Pole Pole over 24 months.",
     gradient: "from-brand via-emerald-500 to-teal-700",
   },
   {
@@ -41,7 +41,7 @@ export const CATEGORIES: CategoryMeta[] = [
     value: "furniture",
     label: "Furniture",
     nav: "Furniture",
-    blurb: "Sofas, beds, dining sets and wardrobes for the home.",
+    blurb: "Sofas, beds, dining sets, wardrobes and office furniture.",
     gradient: "from-amber-500 via-yellow-600 to-amber-800",
   },
 ];
@@ -50,8 +50,10 @@ export function categoryMeta(value: string): CategoryMeta {
   return CATEGORIES.find((c) => c.value === value) ?? CATEGORIES[0];
 }
 
-/** Sub-categories offered inside Appliances. Order is the order shown in the shop. */
+/** Filter groups offered inside a category. Order is the order shown in the shop. */
 export const SUBCATEGORIES: Partial<Record<Category, string[]>> = {
+  tv: ["M-KOPA", "Hisense", "Samsung", "TCL", "Pixel"],
+  phones: ["Samsung", "Tecno", "Infinix", "Xiaomi", "Itel"],
   appliances: [
     "Electric Gas Cooker",
     "Washing Machine",
@@ -60,7 +62,10 @@ export const SUBCATEGORIES: Partial<Record<Category, string[]>> = {
     "Microwave",
     "Blenders",
     "Fans",
+    "Small Appliances",
+    "Water Dispenser",
   ],
+  furniture: ["Sofas", "Beds", "Dining", "Wardrobes", "Office & Study"],
 };
 
 export const LEAD_STATUSES = ["new", "contacted", "qualified", "converted", "lost"] as const;

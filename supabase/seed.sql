@@ -303,6 +303,63 @@ on conflict (slug) do update set
   updated_at = now()
 returning slug;
 
+-- More TVs, phones, furniture and small appliances from Jumia Uganda,
+-- plus the brand / type filter groups they belong to.
+insert into public.products
+  (slug, name, tagline, description, category, subcategory,
+   cash_price_ugx, deposit_ugx, daily_price_ugx, term_days,
+   image_url, stock_quantity, sort_order, is_active)
+values
+  ('hisense-43-a4q-smart-tv', 'Hisense 43" A4Q Smart TV', '43-inch HD, VIDAA smart, 3-year warranty', 'A 43-inch Hisense smart TV running VIDAA, with built-in Wi-Fi, Free-to-Air and the usual streaming apps. Sharp enough for a sitting room and small enough for a bedroom. 3-year warranty.', 'tv', 'Hisense', 751200, 90000, 1450, 456, '/products/hisense-43-a4q-smart-tv.jpg', 14, 11, true),
+  ('hisense-55-a6q-4k-tv', 'Hisense 55" 4K UHD Smart TV', '55-inch 4K, Dolby Vision, VIDAA', 'A 55-inch 4K UHD Hisense with Dolby Vision, HDR and VIDAA smart apps built in. Four times the detail of a standard HD screen, with the ports for a decoder, console and soundbar. 3-year warranty.', 'tv', 'Hisense', 1424000, 170000, 2750, 456, '/products/hisense-55-a6q-4k-tv.jpg', 10, 62, true),
+  ('pixel-65-qled-android-tv', 'Pixel 65" QLED Android TV', '65-inch QLED, frameless, Android TV', 'A 65-inch frameless QLED Android TV with the Play Store, Chromecast and voice search from the remote. Quantum-dot colour and a bright panel make it a strong pick for a family room. Delivered and set up by an M-KOPA agent.', 'tv', 'Pixel', 1722600, 195000, 3350, 456, '/products/pixel-65-qled-android-tv.jpg', 8, 122, true),
+  ('samsung-55-crystal-uhd-tv', 'Samsung 55" Crystal UHD 4K TV', '55-inch Crystal UHD, Tizen smart', 'Samsung''s 55-inch Crystal UHD 4K set with the Tizen smart platform, built-in Wi-Fi and Free-to-Air. PurColour and HDR keep football, news and movies looking natural. 2-year Samsung warranty.', 'tv', 'Samsung', 2178600, 195000, 4350, 456, '/products/samsung-55-crystal-uhd-tv.jpg', 7, 222, true),
+  ('hisense-65-q6-qled-tv', 'Hisense 65" QLED Q6 TV', '65-inch QLED, 4K, Dolby Atmos', 'A 65-inch QLED from Hisense''s Q6 series with 4K UHD, Dolby Vision and Dolby Atmos. The step up from LED: deeper blacks, wider colour and a picture that holds up in a bright room. 3-year warranty.', 'tv', 'Hisense', 2520600, 195000, 5100, 456, '/products/hisense-65-q6-qled-tv.jpg', 6, 281, true),
+  ('tcl-65-p7l-qled-tv', 'TCL 65" P7L QLED Google TV', '65-inch QLED, Google TV, 3-year warranty', 'A 65-inch TCL QLED running Google TV, with Quantum Dot colour, HDR and hands-free voice search. Google TV puts Netflix, YouTube and DStv Now on one home screen. 3-year warranty.', 'tv', 'TCL', 2543400, 195000, 5150, 456, '/products/tcl-65-p7l-qled-tv.jpg', 6, 282, true),
+  ('samsung-galaxy-a26-5g', 'Samsung Galaxy A26 5G 128GB', '6.7" Super AMOLED, 5G, 50MP', 'A Samsung Galaxy A26 5G with 128GB of storage, 6GB of RAM, a 6.7-inch Super AMOLED screen and a 50MP camera with optical stabilisation. 5G, a 5000mAh battery and six years of Samsung security updates.', 'phones', 'Samsung', 1038500, 126000, 1250, 730, '/products/samsung-galaxy-a26-5g.jpg', 12, 28, true),
+  ('tecno-camon-50', 'Tecno Camon 50 256GB', '6.78" screen, 8GB RAM, 6150mAh', 'A Tecno Camon 50 built around the camera: 50MP main sensor, 256GB of storage, 8GB of RAM and a 6150mAh battery that runs well past a day. The 6.78-inch screen is bright enough for outdoor use.', 'phones', 'Tecno', 1366500, 162000, 1650, 730, '/products/tecno-camon-50.jpg', 10, 29, true),
+  ('infinix-smart-20', 'Infinix Smart 20 64GB', '6.78" AMOLED 120Hz, 64GB', 'An Infinix Smart 20 with a 6.78-inch 120Hz AMOLED display, 64GB of storage and a large battery for two-day use. A smooth screen and a clean Android build at an entry price.', 'phones', 'Infinix', 536500, 62000, 650, 730, '/products/infinix-smart-20.jpg', 18, 30, true),
+  ('redmi-a7-128gb', 'Xiaomi Redmi A7 128GB', '6.88" 120Hz, 128GB, 5000mAh', 'A Xiaomi Redmi A7 with 128GB of storage, a 6.88-inch 120Hz display and a 5000mAh battery. Dual SIM, a 13MP camera and MIUI''s long battery life make it a workhorse for calls and mobile money.', 'phones', 'Xiaomi', 457500, 56000, 550, 730, '/products/redmi-a7-128gb.jpg', 20, 31, true),
+  ('redmi-a7-pro-128gb', 'Xiaomi Redmi A7 Pro 128GB', '6.88" 120Hz, 6000mAh, 128GB', 'The Redmi A7 Pro adds a 6000mAh battery and 128GB of storage to the A7 formula, with a 6.88-inch 120Hz screen and a dual camera. Built for people who are away from a charger all day.', 'phones', 'Xiaomi', 706500, 86000, 850, 730, '/products/redmi-a7-pro-128gb.jpg', 14, 32, true),
+  ('itel-a200', 'Itel A200 128GB', '128GB storage, dual SIM, large battery', 'An Itel A200 with 128GB of storage, 3GB of RAM and a large battery, in a slim body. Plenty of room for photos, WhatsApp and a couple of apps, at a price that suits a first smartphone.', 'phones', 'Itel', 455500, 54000, 550, 730, '/products/itel-a200.jpg', 22, 33, true),
+  ('lasa-open-bookcase', 'LASA 4-Compartment Open Bookcase', 'White, four open compartments', 'A white four-compartment open bookcase that doubles as a display unit for books, files, photos and a TV decoder. Flat-packed with the fittings included, and light enough to move between rooms.', 'furniture', 'Office & Study', 436250, 53000, 1050, 365, '/products/lasa-open-bookcase.jpg', 12, 41, true),
+  ('lasa-5-tier-bookcase', 'LASA 5-Tier Adjustable Bookcase', 'Five shelves, adjustable heights', 'A five-tier bookcase with adjustable shelf heights, so tall files and small paperbacks both fit. A practical wall of storage for a home office, shop counter or classroom corner.', 'furniture', 'Office & Study', 435250, 52000, 1050, 365, '/products/lasa-5-tier-bookcase.jpg', 12, 42, true),
+  ('mesh-back-office-chair', 'Mesh-Back Adjustable Office Chair', 'Breathable mesh, adjustable height', 'An office chair with a breathable mesh back, adjustable seat height and a swivel base. Cool to sit in through a Kampala afternoon, and sturdy enough for a full working day.', 'furniture', 'Office & Study', 289500, 34000, 700, 365, '/products/mesh-back-office-chair.jpg', 20, 43, true),
+  ('ergonomic-office-chair-headrest', 'Ergonomic Office Chair with Headrest', 'Mesh back, headrest, lumbar support', 'An ergonomic office chair with a mesh back, headrest and lumbar support, on a five-point base with castors. Takes the strain off long spreadsheet or dispatch shifts.', 'furniture', 'Office & Study', 393750, 47000, 950, 365, '/products/ergonomic-office-chair-headrest.jpg', 15, 44, true),
+  ('lasa-sit-stand-desk', 'LASA Sit-to-Stand Desk', 'Hand-crank height adjustment', 'A desk you can raise or lower with a hand crank, so you can stand for part of the day and sit for the rest. Solid top, tidy cable space and no motor to fail when the power goes off.', 'furniture', 'Office & Study', 913000, 110000, 2200, 365, '/products/lasa-sit-stand-desk.jpg', 8, 45, true),
+  ('plastic-dining-set-6-seater', '6-Seater Plastic Dining Set', 'Table plus four chairs, easy to wipe', 'A six-seater plastic dining table with four matching chairs. Wipes clean, shrugs off rain on a veranda and handles a family lunch without a tablecloth. The extra seats take folding chairs.', 'furniture', 'Dining', 392750, 46000, 950, 365, '/products/plastic-dining-set-6-seater.jpg', 16, 91, true),
+  ('adh-6l-air-fryer', 'ADH 6L Digital Air Fryer', '6 litres, digital, oil-free frying', 'A 6-litre digital air fryer that crisps chicken, chips and matooke with a spoon of oil instead of a pan of it. Preset programmes, a dishwasher-safe basket and a timer that switches itself off. 1-year warranty.', 'appliances', 'Small Appliances', 128500, 19000, 300, 365, '/products/adh-6l-air-fryer.jpg', 26, 207, true),
+  ('midea-8-5l-air-fryer', 'Midea 8.5L Air Fryer', '8.5 litres, rapid air, family size', 'An 8.5-litre Midea air fryer with rapid-air circulation, big enough for a whole chicken or a family portion of chips. Touch controls, preset menus and a non-stick basket that goes in the sink.', 'appliances', 'Small Appliances', 289500, 34000, 700, 365, '/products/midea-8-5l-air-fryer.jpg', 14, 208, true),
+  ('saachi-2-8l-rice-cooker', 'Saachi 2.8L Rice Cooker', '2.8 litres with steaming tray', 'A 2.8-litre Saachi rice cooker with a non-stick pot, a steaming tray and a keep-warm setting. Rice, posho and steamed greens without watching a charcoal stove. 1-year warranty.', 'appliances', 'Small Appliances', 139450, 19000, 330, 365, '/products/saachi-2-8l-rice-cooker.jpg', 24, 209, true),
+  ('adh-electric-kettle-5l', 'ADH 5L Electric Kettle', '5 litres, cordless, auto shut-off', 'A 5-litre stainless-steel kettle that boils enough water for a flask, a basin and a round of tea in one go. Cordless serving, boil-dry protection and automatic switch-off.', 'appliances', 'Small Appliances', 62800, 19000, 120, 365, '/products/adh-electric-kettle-5l.jpg', 30, 210, true),
+  ('adh-water-dispenser-2-tap', 'ADH Hot & Cold Water Dispenser', 'Two taps, hot and cold, with storage', 'A floor-standing water dispenser with separate hot and cold taps and a small storage cabinet underneath for cups and bottles. Hot water for tea, cold water through a Kampala afternoon. 1-year warranty.', 'appliances', 'Water Dispenser', 270250, 33000, 650, 365, '/products/adh-water-dispenser-2-tap.jpg', 15, 211, true)
+on conflict (slug) do update set
+  name = excluded.name,
+  tagline = excluded.tagline,
+  description = excluded.description,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  cash_price_ugx = excluded.cash_price_ugx,
+  deposit_ugx = excluded.deposit_ugx,
+  daily_price_ugx = excluded.daily_price_ugx,
+  term_days = excluded.term_days,
+  image_url = excluded.image_url,
+  stock_quantity = excluded.stock_quantity,
+  sort_order = excluded.sort_order,
+  is_active = true,
+  updated_at = now();
+
+-- Give the earlier catalogue the same filter groups the new rows use.
+update public.products set subcategory = 'M-KOPA' where category = 'tv' and subcategory is null;
+update public.products set subcategory = 'Samsung' where category = 'phones' and slug like 'samsung-%';
+update public.products set subcategory = 'Tecno' where category = 'phones' and slug like 'tecno-%';
+update public.products set subcategory = 'Infinix' where category = 'phones' and slug like 'infinix-%';
+update public.products set subcategory = 'Itel' where category = 'phones' and slug like 'itel-%';
+update public.products set subcategory = 'Sofas' where slug = 'sofa-3-seater';
+update public.products set subcategory = 'Dining' where slug = 'dining-set-6-seater';
+update public.products set subcategory = 'Beds' where slug = 'double-bed-orthopaedic';
+update public.products set subcategory = 'Wardrobes' where slug = 'wardrobe-3-door';
+
 -- Make yourself an admin after you create your user in Authentication → Users:
 --   update public.profiles set is_admin = true where email = 'you@example.com';
 -- scripts/setup-db.mjs does this for you when ADMIN_EMAIL is set.
