@@ -93,12 +93,7 @@ values
    'furniture', null, 1718000, 185000, 4200, 365,
    '/products/dining-set-6-seater.jpg', 25, 90, true),
 
-  ('electric-pressure-cooker',
-   'Electric Pressure Cooker',
-   'Cook beans in 30 minutes, save on charcoal',
-   'A 6-litre pressure cooker that cuts cooking time and fuel cost, with safety locks and a keep-warm setting.',
-   'appliances', null, 266250, 29000, 650, 365,
-   null, 180, 100, true),
+  
 
   ('samsung-galaxy-s21-ultra',
    'Samsung Galaxy S21 Ultra',
@@ -170,12 +165,7 @@ values
    'appliances', 'Electric Gas Cooker', 487000, 49000, 1200, 365,
    '/products/m-kopa-gas-cooker.jpg', 60, 200, true),
 
-  ('solar-cookstove',
-   'Solar Cookstove',
-   'Cook with the sun, cut charcoal spending',
-   'A parabolic solar cooker that reaches cooking temperature in clear Ugandan sunshine. No fuel, no smoke, no soot on your pots.',
-   'appliances', null, 331000, 39000, 800, 365,
-   null, 64, 210, true),
+  
 
   ('m-kopa-tv-55',
    'M-KOPA 55" TV',
