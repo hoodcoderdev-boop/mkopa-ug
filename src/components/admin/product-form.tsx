@@ -61,7 +61,7 @@ export function ProductForm({ product }: { product?: Product }) {
 
           <Field
             label="Sub-category"
-            hint="Only used by Appliances: Electric Gas Cooker, Washing Machine, Fridges, Freezer."
+            hint="Optional filter group inside the category, e.g. Hisense, Samsung, Fridges."
           >
             <input
               className={inputClass}

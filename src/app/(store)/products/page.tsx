@@ -79,7 +79,7 @@ export default async function ProductsPage({
           <FilterChip
             href={`/products?category=${activeCategory}`}
             active={!activeSub}
-            label="All appliances"
+            label={`All ${CATEGORIES.find((c) => c.value === activeCategory)?.nav ?? "products"}`}
           />
           {subcategories.map((item) => (
             <FilterChip
