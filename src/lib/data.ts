@@ -110,7 +110,9 @@ export async function listLeads(status?: string) {
 export async function listOrders(status?: string) {
   const db = await supabaseServer();
   let query = db.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
-  if (status) query = query.eq("status", status);
+  // "unpaid" is a payment filter, not an order status: anything not yet confirmed paid.
+  if (status === "unpaid") query = query.neq("payment_status", "paid");
+  else if (status) query = query.eq("status", status);
   const { data, error } = await query.returns<Order[]>();
   fail("Could not load orders", error);
   return data ?? [];
@@ -122,6 +124,7 @@ export type DashboardStats = {
   leadsToday: number;
   ordersTotal: number;
   ordersPending: number;
+  ordersUnpaid: number;
   ordersCompleted: number;
   revenueCompleted: number;
   productsActive: number;
@@ -135,7 +138,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
-  const [leadsTotal, leadsNew, leadsToday, ordersTotal, ordersPending, ordersCompleted, productsActive, outOfStock, completed, recentLeads, recentOrders] =
+  const [leadsTotal, leadsNew, leadsToday, ordersTotal, ordersPending, ordersUnpaid, ordersCompleted, productsActive, outOfStock, completed, recentLeads, recentOrders] =
     await Promise.all([
       db.from("leads").select("*", { count: "exact", head: true }),
       db.from("leads").select("*", { count: "exact", head: true }).eq("status", "new"),
@@ -145,6 +148,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
         .gte("created_at", startOfDay.toISOString()),
       db.from("orders").select("*", { count: "exact", head: true }),
       db.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
+      db.from("orders").select("*", { count: "exact", head: true }).neq("payment_status", "paid"),
       db.from("orders").select("*", { count: "exact", head: true }).eq("status", "completed"),
       db.from("products").select("*", { count: "exact", head: true }).eq("is_active", true),
       db.from("products").select("*", { count: "exact", head: true }).eq("stock_quantity", 0),
@@ -153,7 +157,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       db.from("orders").select("*").order("created_at", { ascending: false }).limit(6).returns<Order[]>(),
     ]);
 
-  for (const result of [leadsTotal, leadsNew, leadsToday, ordersTotal, ordersPending, ordersCompleted, productsActive, outOfStock, completed, recentLeads, recentOrders]) {
+  for (const result of [leadsTotal, leadsNew, leadsToday, ordersTotal, ordersPending, ordersUnpaid, ordersCompleted, productsActive, outOfStock, completed, recentLeads, recentOrders]) {
     fail("Could not load dashboard data", result.error);
   }
 
@@ -163,6 +167,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     leadsToday: leadsToday.count ?? 0,
     ordersTotal: ordersTotal.count ?? 0,
     ordersPending: ordersPending.count ?? 0,
+    ordersUnpaid: ordersUnpaid.count ?? 0,
     ordersCompleted: ordersCompleted.count ?? 0,
     revenueCompleted: (completed.data ?? []).reduce((sum, row) => sum + Number(row.total_ugx), 0),
     productsActive: productsActive.count ?? 0,

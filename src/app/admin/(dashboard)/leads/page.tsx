@@ -23,9 +23,9 @@ export default async function AdminLeadsPage({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Leads</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Users</h1>
         <p className="mt-1 text-sm text-ink/60">
-          Everyone who gave their name and MTN number on the gate, newest first.
+          Everyone who gave their name and MTN number on the welcome gate, newest first.
         </p>
       </div>
 
@@ -110,7 +110,7 @@ export default async function AdminLeadsPage({
 
       {leads.length === 0 ? (
         <p className="rounded-card border border-dashed border-black/15 bg-white p-8 text-center text-sm text-ink/60">
-          No leads {activeStatus ? `with the status “${activeStatus}”` : "yet"}. They appear here as
+          No users {activeStatus ? `with the status “${activeStatus}”` : "yet"}. They appear here as
           soon as someone fills in the welcome form.
         </p>
       ) : null}

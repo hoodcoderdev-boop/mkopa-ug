@@ -23,15 +23,20 @@ export default async function AdminDashboardPage() {
             Add product
           </Link>
           <Link href="/admin/leads" className={btnSecondary}>
-            See leads
+            See users
           </Link>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="New leads" value={stats.leadsNew} hint={`${stats.leadsToday} today`} href="/admin/leads" />
-        <StatCard label="Total leads" value={stats.leadsTotal} hint="Names and MTN numbers captured" href="/admin/leads" />
-        <StatCard label="Pending orders" value={stats.ordersPending} hint={`${stats.ordersTotal} all time`} href="/admin/orders" />
+        <StatCard label="New users" value={stats.leadsNew} hint={`${stats.leadsToday} today`} href="/admin/leads" />
+        <StatCard label="Total users" value={stats.leadsTotal} hint="Names and MTN numbers captured" href="/admin/leads" />
+        <StatCard
+          label="Unpaid orders"
+          value={stats.ordersUnpaid}
+          hint={`${stats.ordersPending} still pending`}
+          href="/admin/orders?status=unpaid"
+        />
         <StatCard
           label="Completed value"
           value={formatUGX(stats.revenueCompleted)}
@@ -49,9 +54,9 @@ export default async function AdminDashboardPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-card border border-black/5 bg-white shadow-sm">
           <header className="flex items-center justify-between gap-3 border-b border-black/5 px-5 py-4">
-            <h2 className="font-semibold">Latest leads</h2>
+            <h2 className="font-semibold">Latest users</h2>
             <Link href="/admin/leads" className="text-sm font-semibold text-brand-dark">
-              All leads →
+              All users →
             </Link>
           </header>
           <ul className="divide-y divide-black/5">
@@ -68,7 +73,7 @@ export default async function AdminDashboardPage() {
                 </li>
               ))
             ) : (
-              <li className="px-5 py-6 text-sm text-ink/55">No leads yet.</li>
+              <li className="px-5 py-6 text-sm text-ink/55">No users yet.</li>
             )}
           </ul>
         </section>

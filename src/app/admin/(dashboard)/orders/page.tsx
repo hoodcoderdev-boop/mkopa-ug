@@ -15,9 +15,10 @@ export default async function AdminOrdersPage({
 }) {
   await requireAdmin();
   const { status } = await searchParams;
-  const activeStatus = (ORDER_STATUSES as readonly string[]).includes(status ?? "")
-    ? status
-    : undefined;
+  const activeStatus =
+    status === "unpaid" || (ORDER_STATUSES as readonly string[]).includes(status ?? "")
+      ? status
+      : undefined;
   const orders = await listOrders(activeStatus);
 
   return (
@@ -25,11 +26,13 @@ export default async function AdminOrdersPage({
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Orders</h1>
         <p className="mt-1 text-sm text-ink/60">
-          Orders placed from the shop. Nothing is paid until an agent confirms.
+          Every order from the shop, newest first. Use <strong>Unpaid</strong> to see what is still
+          waiting for an MTN payment.
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
+        <FilterLink href="/admin/orders?status=unpaid" label="Unpaid" active={activeStatus === "unpaid"} />
         <FilterLink href="/admin/orders" label="All" active={!activeStatus} />
         {ORDER_STATUSES.map((item) => (
           <FilterLink
