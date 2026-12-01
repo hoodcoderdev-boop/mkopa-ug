@@ -33,7 +33,6 @@ export const metadata: Metadata = {
   creator: SITE.legalName,
   publisher: SITE.legalName,
   category: "shopping",
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE.name,

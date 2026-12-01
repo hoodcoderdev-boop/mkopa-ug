@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 
 import { CategoryGlyph } from "@/components/category-glyph";
 import { JsonLd } from "@/components/json-ld";
@@ -8,6 +9,13 @@ import { SectionHeading, btnLight, btnPrimary, btnSecondary } from "@/components
 import { CATEGORIES } from "@/lib/catalog";
 import { countProductsByCategory, listProducts } from "@/lib/data";
 import { DISTRICTS, formatUGX } from "@/lib/format";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  title: "M-KOPA Uganda — buy TVs, phones, bodas and appliances on daily payments",
+  description:
+    "Own a TV, smartphone, boda, appliance or furniture set with a small deposit, then pay a fixed amount every day by MTN Mobile Money. Free delivery across Uganda.",
+};
 
 
 const STEPS = [
