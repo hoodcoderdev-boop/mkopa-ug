@@ -12,7 +12,9 @@ import { DISTRICTS, formatUGX } from "@/lib/format";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  title: "M-KOPA Uganda — buy TVs, phones, bodas and appliances on daily payments",
+  title: {
+    absolute: "M-KOPA Uganda — buy TVs, phones, bodas and appliances on daily payments",
+  },
   description:
     "Own a TV, smartphone, boda, appliance or furniture set with a small deposit, then pay a fixed amount every day by MTN Mobile Money. Free delivery across Uganda.",
 };
