@@ -181,8 +181,13 @@ export function PaymentForm({
         {pending ? "Sending prompt..." : `Pay ${formatUGX(amount)} with MoMo`}
       </button>
 
+      <p className="rounded-xl bg-amber-50 px-3 py-2 text-center text-xs font-medium text-amber-950 ring-1 ring-amber-200">
+        All payments are by <span className="font-bold">MTN Mobile Money prompt</span>. Make sure
+        your MTN account has enough money to approve it.
+      </p>
+
       <p className="text-center text-xs text-ink/45">
-        You will get a prompt on your phone. Enter your MTN MoMo PIN to approve.
+        Enter your MoMo PIN on your phone to approve.
       </p>
     </form>
   );

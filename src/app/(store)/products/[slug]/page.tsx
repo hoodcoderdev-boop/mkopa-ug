@@ -94,6 +94,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </span>
             </div>
 
+            <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950 ring-1 ring-amber-200">
+              All payments are by <span className="font-bold">MTN Mobile Money prompt</span>. Your
+              MTN account must have enough money to approve it.
+            </p>
+
             <div className="mt-6">
               <BuyForm
                 productId={product.id}

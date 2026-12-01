@@ -16,7 +16,7 @@ const STEPS = [
   },
   {
     title: "Pay the deposit",
-    body: "Pay a small deposit with MTN Mobile Money and your product is delivered or installed by an M-KOPA agent.",
+    body: "All payments are by MTN Mobile Money prompt. Make sure your MTN account has enough money to approve it — then your product is delivered or installed.",
   },
   {
     title: "Pay daily, then keep it",
