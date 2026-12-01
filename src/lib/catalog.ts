@@ -27,7 +27,7 @@ export const CATEGORIES: CategoryMeta[] = [
     value: "motorbike",
     label: "Motorbikes",
     nav: "Motorbike",
-    blurb: "TVS, Bajaj and Honda bodas for work, deliveries and the daily run.",
+    blurb: "TVS, Bajaj, Honda and electric bodas for work, deliveries and the daily run.",
     gradient: "from-orange-500 via-red-500 to-rose-700",
   },
   {
@@ -54,6 +54,7 @@ export function categoryMeta(value: string): CategoryMeta {
 export const SUBCATEGORIES: Partial<Record<Category, string[]>> = {
   tv: ["M-KOPA", "Hisense", "Samsung", "TCL", "Pixel"],
   phones: ["Samsung", "Tecno", "Infinix", "Xiaomi", "Itel"],
+  motorbike: ["Petrol", "Electric"],
   appliances: [
     "Electric Gas Cooker",
     "Washing Machine",

@@ -48,7 +48,7 @@ values
    'Bajaj Boxer 150',
    '150cc workhorse boda, built to last',
    'The Bajaj Boxer 150 HD — a 150cc 4-stroke bike that riders trust for passengers, market runs and deliveries. Bring your national ID and a UGX 450,000 deposit, then pay UGX 12,500 every day for 12 months (365 days) and the bike is yours. Serviced at every M-KOPA motorbike point.',
-   'motorbike', null, 5012500, 450000, 12500, 365,
+   'motorbike', 'Petrol', 5012500, 450000, 12500, 365,
    '/products/bajaj-boxer-150.jpg', 20, 30, true),
 
   ('sofa-3-seater',
@@ -83,7 +83,7 @@ values
    'TVS HLX 150',
    '150cc 5-speed, comfortable all day',
    'The TVS HLX 150 — a 150cc 5-speed bike with a long seat and strong suspension for full days on the road. Bring your national ID and a UGX 500,000 deposit, then pay UGX 13,000 every day for 12 months (365 days) and the bike is yours.',
-   'motorbike', null, 5245000, 500000, 13000, 365,
+   'motorbike', 'Petrol', 5245000, 500000, 13000, 365,
    '/products/tvs-hlx-150.jpg', 15, 80, true),
 
   ('dining-set-6-seater',
@@ -113,8 +113,71 @@ values
    'Honda ACE 125',
    '125cc, fuel-sipping and easy to ride',
    'The Honda ACE 125 — a light 125cc bike that sips fuel and is easy for new riders to handle. Bring your national ID and a UGX 550,000 deposit, then pay UGX 14,000 every day for 12 months (365 days) and the bike is yours.',
-   'motorbike', null, 5660000, 550000, 14000, 365,
+   'motorbike', 'Petrol', 5660000, 550000, 14000, 365,
    '/products/honda-ace-125.jpg', 12, 130, true),
+
+  ('bajaj-boxer-100',
+   'Bajaj Boxer 100',
+   '100cc boda — cheap to buy, cheap to run',
+   'The Bajaj Boxer 100 is the lightest way into boda work: a 100cc 4-stroke engine, strong steel frame and parts you can find in every town. Bring your national ID and a UGX 195,000 deposit, then pay UGX 10,000 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Petrol', 3845000, 195000, 10000, 365,
+   '/products/bajaj-boxer-100.jpg', 25, 132, true),
+
+  ('bajaj-discover-125',
+   'Bajaj Discover 125',
+   '125cc commuter with a smooth 5-speed',
+   'The Bajaj Discover 125 pairs a 125cc 4-stroke engine with a 5-speed gearbox and long-travel suspension, so passengers and market loads stay comfortable. Bring your national ID and a UGX 195,000 deposit, then pay UGX 11,500 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Petrol', 4392500, 195000, 11500, 365,
+   '/products/bajaj-discover-125.jpg', 20, 134, true),
+
+  ('honda-cb-125',
+   'Honda CB 125F',
+   '125cc, 4-stroke, built for daily miles',
+   'The Honda CB 125F is the workhorse of the Honda commuter range: a 125cc fuel-injected 4-stroke, a 14-litre tank and low running costs. Bring your national ID and a UGX 195,000 deposit, then pay UGX 13,700 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Petrol', 5195000, 195000, 13700, 365,
+   '/products/honda-cb-125.jpg', 15, 136, true),
+
+  ('honda-shine-125',
+   'Honda Shine 125',
+   '125cc with a comfortable long seat',
+   'The Honda Shine 125 is Honda\'s best-selling commuter — a 125cc engine, a long padded seat and suspension tuned for bad roads. Bring your national ID and a UGX 195,000 deposit, then pay UGX 14,000 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Petrol', 5305000, 195000, 14000, 365,
+   '/products/honda-shine-125.jpg', 18, 138, true),
+
+  ('honda-shine-100',
+   'Honda Shine 100',
+   '100cc, light and easy on fuel',
+   'The Honda Shine 100 keeps the Shine frame in a lighter 100cc package — the cheapest way to run a Honda boda. Bring your national ID and a UGX 195,000 deposit, then pay UGX 10,400 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Petrol', 3991000, 195000, 10400, 365,
+   '/products/honda-shine-100.jpg', 22, 140, true),
+
+  ('honda-livo-110',
+   'Honda Livo 110',
+   '110cc commuter, 5-speed',
+   'The Honda Livo 110 is a 110cc 4-stroke commuter with a 5-speed gearbox and drum brakes — simple, light and cheap to keep on the road. Bring your national ID and a UGX 195,000 deposit, then pay UGX 10,850 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Petrol', 4155250, 195000, 10850, 365,
+   '/products/honda-livo-110.jpg', 20, 142, true),
+
+  ('honda-unicorn-160',
+   'Honda Unicorn 160',
+   '160cc — more power for passengers and loads',
+   'The Honda Unicorn 160 adds a 160cc engine and a 5-speed gearbox for riders who carry a passenger or goods all day. Bring your national ID and a UGX 195,000 deposit, then pay UGX 14,800 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Petrol', 5597000, 195000, 14800, 365,
+   '/products/honda-unicorn-160.jpg', 12, 144, true),
+
+  ('roam-air-electric',
+   'Roam Air Electric',
+   'Electric boda, charges at home or at a Roam hub',
+   'The Roam Air is a purpose-built electric boda: no petrol, no engine oil, and a removable battery you charge at home or swap at a Roam hub. Cheaper per kilometre than any petrol bike on this page. Bring your national ID and a UGX 195,000 deposit, then pay UGX 16,450 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Electric', 6199250, 195000, 16450, 365,
+   '/products/roam-air-electric.jpg', 8, 146, true),
+
+  ('ampersand-e-moto',
+   'Ampersand E-Moto',
+   'Electric boda with battery-swap stations',
+   'The Ampersand e-moto is built for Kampala boda work: a swappable battery pack, a top speed that keeps up with traffic and swap stations across the city so you never wait to charge. Bring your national ID and a UGX 195,000 deposit, then pay UGX 15,650 every day for 12 months (365 days) and the bike is yours.',
+   'motorbike', 'Electric', 5907250, 195000, 15650, 365,
+   '/products/ampersand-e-moto.jpg', 10, 148, true),
 
   ('double-bed-orthopaedic',
    'Double Bed + Orthopaedic Mattress',
@@ -359,6 +422,7 @@ update public.products set subcategory = 'Sofas' where slug = 'sofa-3-seater';
 update public.products set subcategory = 'Dining' where slug = 'dining-set-6-seater';
 update public.products set subcategory = 'Beds' where slug = 'double-bed-orthopaedic';
 update public.products set subcategory = 'Wardrobes' where slug = 'wardrobe-3-door';
+update public.products set subcategory = 'Petrol' where category = 'motorbike' and subcategory is null;
 
 -- Make yourself an admin after you create your user in Authentication → Users:
 --   update public.profiles set is_admin = true where email = 'you@example.com';
