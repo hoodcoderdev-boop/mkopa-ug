@@ -34,7 +34,7 @@ export const CATEGORIES: CategoryMeta[] = [
     value: "appliances",
     label: "Home appliances",
     nav: "Appliances",
-    blurb: "Gas cookers, washing machines, fridges and freezers.",
+    blurb: "Gas cookers, washing machines, fridges, freezers and microwaves.",
     gradient: "from-sky-500 via-cyan-600 to-blue-800",
   },
   {
@@ -52,7 +52,15 @@ export function categoryMeta(value: string): CategoryMeta {
 
 /** Sub-categories offered inside Appliances. Order is the order shown in the shop. */
 export const SUBCATEGORIES: Partial<Record<Category, string[]>> = {
-  appliances: ["Electric Gas Cooker", "Washing Machine", "Fridges", "Freezer"],
+  appliances: [
+    "Electric Gas Cooker",
+    "Washing Machine",
+    "Fridges",
+    "Freezer",
+    "Microwave",
+    "Blenders",
+    "Fans",
+  ],
 };
 
 export const LEAD_STATUSES = ["new", "contacted", "qualified", "converted", "lost"] as const;

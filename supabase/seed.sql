@@ -258,6 +258,51 @@ on conflict (slug) do update set
   sort_order      = excluded.sort_order,
   is_active       = excluded.is_active;
 
+-- Jumia Uganda appliances and phones (live Jumia UGX prices, rounded into the
+-- deposit + daily model; cash_price is always deposit + daily × term).
+insert into public.products
+  (slug, name, tagline, description, category, subcategory,
+   cash_price_ugx, deposit_ugx, daily_price_ugx, term_days,
+   image_url, stock_quantity, sort_order, is_active)
+values
+  ('roch-120l-fridge', 'Roch 120L Single-Door Fridge', '120 litres, low-power compressor', 'A 120-litre single-door fridge from Roch with a low-power compressor that runs on grid power or a small inverter. The shelf layout fits bottles, milk, produce and leftovers for a family or a small shop. 2-year warranty, delivered by an M-KOPA agent.', 'appliances', 'Fridges', 333000, 41000, 800, 365, '/products/roch-120l-fridge.jpg', 18, 51, true),
+  ('adh-140l-fridge', 'ADH 140L Double-Door Fridge', 'Top freezer, defrost, 3-year warranty', 'A 140-litre double-door fridge with a separate top freezer, adjustable shelves and a defrost setting that keeps the cold stable during load shedding. Fits a family''s weekly shopping. 3-year warranty, delivered by an M-KOPA agent.', 'appliances', 'Fridges', 580000, 69000, 1400, 365, '/products/adh-140l-fridge.jpg', 14, 52, true),
+  ('adh-130l-chest-freezer', 'ADH 130L Chest Freezer', 'Chest freezer with lockable lid', 'A 130-litre chest freezer for homes, shops and restaurants. Holds a week of meat, fish or drinks and keeps its temperature for hours when the power goes off. Lockable sliding lid and a 3-year warranty.', 'appliances', 'Freezer', 518250, 62000, 1250, 365, '/products/adh-130l-chest-freezer.jpg', 12, 161, true),
+  ('adh-200l-chest-freezer', 'ADH 200L Chest Freezer', '200 litres, sliding door', 'A 200-litre chest freezer with a sliding glass top, fast-freeze setting and a lockable lid. Built for a busy shop or a large household that buys stock in bulk. 3-year warranty, delivered and set up by an M-KOPA agent.', 'appliances', 'Freezer', 787500, 94000, 1900, 365, '/products/adh-200l-chest-freezer.jpg', 10, 162, true),
+  ('hisense-260l-chest-freezer', 'Hisense 260L Chest Freezer', '260 litres, fast freeze, 3-year warranty', 'A 260-litre Hisense chest freezer with fast-freeze and a thick insulated body that holds the cold through power cuts. A dependable choice for a butchery, restaurant or drinks business. 3-year warranty.', 'appliances', 'Freezer', 934250, 113000, 2250, 365, '/products/hisense-260l-chest-freezer.jpg', 9, 163, true),
+  ('spj-12kg-washing-machine', 'SPJ 12kg Twin-Tub Washing Machine', '12kg wash, separate spin dryer', 'A 12-kilogram twin-tub washing machine with a separate spin dryer, so a full family load is washed, rinsed and spun in one sitting. Simple dial controls and a low-water wash cycle. 5-year warranty on the motor.', 'appliances', 'Washing Machine', 831000, 101000, 2000, 365, '/products/spj-12kg-washing-machine.jpg', 11, 231, true),
+  ('spj-8kg-front-load-washer', 'SPJ 8kg Front-Load Washing Machine', '8kg front load, fully automatic', 'A fully automatic 8-kilogram front-load washing machine with preset programmes for cotton, delicates and quick washes. Load it, choose a programme and it washes, rinses and spins on its own. 5-year warranty.', 'appliances', 'Washing Machine', 1181250, 141000, 2850, 365, '/products/spj-8kg-front-load-washer.jpg', 8, 232, true),
+  ('roch-7kg-washing-machine', 'Roch 7kg Twin-Tub Washing Machine', '7kg twin tub, white', 'A 7-kilogram twin-tub washing machine that handles a household''s daily laundry without plumbing. Wash in one tub, spin in the other, then hang. Low power draw and simple controls.', 'appliances', 'Washing Machine', 537500, 63000, 1300, 365, '/products/roch-7kg-washing-machine.jpg', 15, 233, true),
+  ('globalstar-3-gas-cooker', 'Globalstar 3-Gas + Oven Cooker', 'Free-standing cooker with electric oven', 'A 50x60cm free-standing cooker with three gas burners, a hot plate and an electric oven with a grill. Cooks a full family meal and bakes in the same unit. Auto-ignition on every burner.', 'appliances', 'Electric Gas Cooker', 664000, 80000, 1600, 365, '/products/globalstar-3-gas-cooker.jpg', 9, 201, true),
+  ('pixel-4-burner-cooker', 'Pixel 4-Burner Gas Cooker', '3 gas + 1 electric, countertop', 'A 50x50cm countertop cooker with three gas burners and one electric plate, plus auto-ignition. A practical step up from a charcoal stove: faster cooking, no smoke and no soot on your pots. 1-year warranty.', 'appliances', 'Electric Gas Cooker', 165000, 19000, 400, 365, '/products/pixel-4-burner-cooker.jpg', 25, 202, true),
+  ('adh-20l-microwave', 'ADH 20L Digital Microwave', '20 litres, digital controls', 'A 20-litre digital microwave with quick-defrost, preset cooking times and a child lock. Reheats food in minutes and takes the pressure off the main cooker at peak times. 1-year warranty.', 'appliances', 'Microwave', 187250, 23000, 450, 365, '/products/adh-20l-microwave.jpg', 20, 203, true),
+  ('hisense-25l-microwave', 'Hisense 25L Grill Microwave', '25 litres with grill function', 'A 25-litre Hisense microwave with a grill element, so it reheats, defrosts and browns. A larger cavity fits a family dish or a whole chicken. 2-year warranty.', 'appliances', 'Microwave', 311750, 38000, 750, 365, '/products/hisense-25l-microwave.jpg', 16, 204, true),
+  ('hoffmans-5-in-1-blender', 'Hoffmans 5-in-1 Blender', '1.8L jug, grinder and mill', 'A 5-in-1 blender with a 1.8-litre jug plus grinding and milling attachments for spices, groundnuts and coffee. Crushes ice and blends smoothies, sauces and baby food. 1-year warranty.', 'appliances', 'Blenders', 146750, 19000, 350, 365, '/products/hoffmans-5-in-1-blender.jpg', 30, 205, true),
+  ('hisense-16-inch-stand-fan', 'Hisense 16" Stand Fan', '16-inch stand fan, wide oscillation', 'A 16-inch Hisense stand fan with three speeds, wide oscillation and adjustable height. Moves air across a sitting room or shop floor and runs on a fraction of an air-conditioner''s power. 2-year warranty.', 'appliances', 'Fans', 228750, 28000, 550, 365, '/products/hisense-16-inch-stand-fan.jpg', 22, 206, true),
+  ('tecno-spark-50', 'Tecno Spark 50 128GB', '6.78" display, 6700mAh battery', 'A Tecno Spark 50 with 128GB of storage, 6GB of RAM (expandable), a 6.78-inch display and a 6700mAh battery that comfortably lasts two days. Dual SIM, 50MP camera and a fingerprint reader. Pay it off over 24 months with Lipa Pole Pole.', 'phones', null, 746000, 89000, 900, 730, '/products/tecno-spark-50.jpg', 20, 21, true),
+  ('tecno-pop-20', 'Tecno Pop 20 4G 64GB', '6.75" display, 5000mAh battery', 'An affordable 4G phone with a 6.75-inch screen, 64GB of storage, 4GB of RAM and a 5000mAh battery. Dual SIM, face unlock and Android with the Play Store. A solid first smartphone or a dependable second line.', 'phones', null, 498000, 60000, 600, 730, '/products/tecno-pop-20.jpg', 25, 22, true),
+  ('infinix-hot-70', 'Infinix Hot 70 128GB', '120Hz display, 6000mAh, 50MP', 'An Infinix Hot 70 with a 120Hz display, 128GB of storage, 8GB of RAM, a 50MP main camera and a 6000mAh battery with fast charging. Smooth scrolling and a screen that stays readable in sunlight.', 'phones', null, 832000, 102000, 1000, 730, '/products/infinix-hot-70.jpg', 18, 23, true),
+  ('infinix-note-50', 'Infinix Note 50 256GB', '6.78" screen, 8GB RAM, 50MP', 'An Infinix Note 50 with 256GB of storage, 8GB of RAM, a 6.78-inch display, a 50MP camera and a 5200mAh battery. Built for photos, video and heavy social media use, with a premium finish.', 'phones', null, 1245000, 150000, 1500, 730, '/products/infinix-note-50.jpg', 12, 24, true),
+  ('itel-p65', 'Itel P65 128GB', '6.7" display, 5000mAh, 50MP', 'An Itel P65 with 128GB of storage, 4GB of RAM, a 6.7-inch display, a 50MP camera and a 5000mAh battery. A dependable everyday phone at an entry price, with dual SIM and face unlock.', 'phones', null, 455500, 54000, 550, 730, '/products/itel-p65.jpg', 28, 25, true),
+  ('samsung-galaxy-a17', 'Samsung Galaxy A17 128GB', '6.7" AMOLED, 128GB, 24-month warranty', 'A Samsung Galaxy A17 with 128GB of storage, 4GB of RAM, a 6.7-inch AMOLED display, a 50MP camera and a 5000mAh battery. Samsung''s long software support and a 24-month warranty make it a safe family phone.', 'phones', null, 746000, 89000, 900, 730, '/products/samsung-galaxy-a17.jpg', 16, 26, true),
+  ('samsung-galaxy-a06', 'Samsung Galaxy A06 64GB', '6.7" display, 50MP, 5000mAh', 'A Samsung Galaxy A06 with 64GB of storage, 4GB of RAM, a 6.7-inch display, a 50MP camera and a 5000mAh battery. A budget Samsung that covers calls, WhatsApp, mobile money and light browsing without fuss.', 'phones', null, 413000, 48000, 500, 730, '/products/samsung-galaxy-a06.jpg', 30, 27, true)
+on conflict (slug) do update set
+  name = excluded.name,
+  tagline = excluded.tagline,
+  description = excluded.description,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  cash_price_ugx = excluded.cash_price_ugx,
+  deposit_ugx = excluded.deposit_ugx,
+  daily_price_ugx = excluded.daily_price_ugx,
+  term_days = excluded.term_days,
+  image_url = excluded.image_url,
+  stock_quantity = excluded.stock_quantity,
+  sort_order = excluded.sort_order,
+  is_active = true,
+  updated_at = now()
+returning slug;
+
 -- Make yourself an admin after you create your user in Authentication → Users:
 --   update public.profiles set is_admin = true where email = 'you@example.com';
 -- scripts/setup-db.mjs does this for you when ADMIN_EMAIL is set.
