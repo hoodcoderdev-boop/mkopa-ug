@@ -1,15 +1,44 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 
+import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 import { btnSecondary } from "@/components/ui";
 import { CATEGORIES, SUBCATEGORIES } from "@/lib/catalog";
 import { listProducts } from "@/lib/data";
+import { formatUGX } from "@/lib/format";
+import { SITE, absoluteUrl } from "@/lib/site";
 
-export const metadata = {
-  title: "All products",
-  description:
-    "TVs, smartphones, bodas, appliances and furniture. Prices in Ugandan Shillings with daily payments over MTN Mobile Money.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; sub?: string; q?: string }>;
+}): Promise<Metadata> {
+  const { category, sub, q } = await searchParams;
+  const cat = CATEGORIES.find((item) => item.value === category);
+
+  if (q) {
+    return {
+      title: `Search results for “${q}”`,
+      description: `Products matching “${q}” in the M-KOPA Uganda catalogue.`,
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const title = cat ? (sub ? `${sub} — ${cat.label}` : cat.label) : "All products";
+  const description = cat
+    ? `${cat.blurb} Deposit today, pay the rest daily with MTN Mobile Money.`
+    : "TVs, smartphones, bodas, appliances and furniture. Prices in Ugandan Shillings with daily payments over MTN Mobile Money.";
+  const path = cat ? `/products?category=${cat.value}${sub ? `&sub=${encodeURIComponent(sub)}` : ""}` : "/products";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { type: "website", url: absoluteUrl(path), title, description, images: ["/og.jpg"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/og.jpg"] },
+  };
+}
 
 
 export default async function ProductsPage({
@@ -27,22 +56,70 @@ export default async function ProductsPage({
     search: q,
   });
 
+  const catMeta = CATEGORIES.find((item) => item.value === activeCategory);
+  const pageTitle = catMeta
+    ? activeSub
+      ? `${activeSub} — ${catMeta.label}`
+      : catMeta.label
+    : "All products";
+  const cheapestDeposit = products.length
+    ? Math.min(...products.map((product) => product.deposit_ugx))
+    : null;
+
+  const breadcrumbTrail = [
+    { name: "Home", item: SITE.url },
+    { name: "Products", item: absoluteUrl("/products") },
+    ...(catMeta
+      ? [{ name: catMeta.label, item: absoluteUrl(`/products?category=${catMeta.value}`) }]
+      : []),
+    ...(activeSub ? [{ name: activeSub, item: absoluteUrl(`/products?category=${catMeta?.value}&sub=${encodeURIComponent(activeSub)}`) }] : []),
+  ];
+
+  const listSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: pageTitle,
+    numberOfItems: products.length,
+    itemListElement: products.slice(0, 40).map((product, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: product.name,
+      url: absoluteUrl(`/products/${product.slug}`),
+    })),
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbTrail.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.item,
+    })),
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <nav className="text-sm text-ink/50">
+      <JsonLd data={[listSchema, breadcrumbSchema]} />
+      <nav aria-label="Breadcrumb" className="text-sm text-ink/50">
         <Link href="/" className="hover:text-brand-dark">
           Home
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-ink/70">Products</span>
+        <span className="text-ink/70">{pageTitle}</span>
       </nav>
 
-      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-        {activeCategory ? CATEGORIES.find((c) => c.value === activeCategory)?.label : "All products"}
-      </h1>
+      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{pageTitle}</h1>
       <p className="mt-3 max-w-2xl text-ink/65">
         Every price is in Ugandan Shillings, with the deposit and the daily payment shown up front.
         An agent calls you before anything is paid.
+        {cheapestDeposit !== null ? (
+          <>
+            {" "}
+            Deposits from <strong className="text-ink/80">{formatUGX(cheapestDeposit)}</strong>.
+          </>
+        ) : null}
       </p>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">

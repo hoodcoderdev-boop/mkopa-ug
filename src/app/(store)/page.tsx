@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { CategoryGlyph } from "@/components/category-glyph";
+import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { SectionHeading, btnLight, btnPrimary, btnSecondary } from "@/components/ui";
@@ -24,6 +25,33 @@ const STEPS = [
   },
 ];
 
+const FAQS = [
+  {
+    q: "How does the daily payment work?",
+    a: "You pay a deposit today, then a fixed amount every day by MTN Mobile Money until the total price is paid. The product is yours once the last payment clears — there is no balloon payment at the end.",
+  },
+  {
+    q: "Do I need a deposit, and is it extra?",
+    a: "Every product shows its deposit up front. It is part of the total price, not an application fee, and it is the only money you pay on the day.",
+  },
+  {
+    q: "Which phone number can I pay with?",
+    a: "MTN Uganda numbers starting 076, 077 or 078. The name registered on the Mobile Money account must match the national ID you give the agent.",
+  },
+  {
+    q: "What happens if I miss a day?",
+    a: "Nothing is taken back on the first missed day. Your agent calls to agree a catch-up plan, and you can clear the balance in one payment at any time.",
+  },
+  {
+    q: "Can I just pay cash for the whole product?",
+    a: "Yes. On any product page choose Cash instead of Instalments and you will get one MTN Mobile Money prompt for the full price.",
+  },
+  {
+    q: "How long does delivery take?",
+    a: "Same day or next day in Kampala, Wakiso and Mukono. Upcountry orders arrive in one to three working days, and installation is included where it is needed.",
+  },
+];
+
 export default async function HomePage() {
   const [products, counts] = await Promise.all([listProducts(), countProductsByCategory()]);
 
@@ -41,6 +69,17 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: { "@type": "Answer", text: faq.a },
+          })),
+        }}
+      />
       <section className="relative overflow-hidden bg-white">
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-[0.07]"
@@ -110,6 +149,22 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section aria-label="Why buy from M-KOPA" className="border-y border-black/5 bg-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-7 sm:px-6 lg:grid-cols-4">
+          {[
+            ["MTN Mobile Money", "Approve a prompt — no card needed"],
+            ["Free delivery", "Kampala, Wakiso, Mukono and upcountry"],
+            ["12-month warranty", "Swapped if it arrives faulty"],
+            ["No collateral", "National ID and an MTN number is enough"],
+          ].map(([title, body]) => (
+            <div key={title}>
+              <p className="text-sm font-bold text-ink">{title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink/55">{body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
         <SectionHeading
           eyebrow="Shop by category"
@@ -175,6 +230,30 @@ export default async function HomePage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+        <SectionHeading
+          eyebrow="Questions"
+          title="Everything buyers ask before the first payment"
+          blurb="Straight answers — the same ones our agents give on the phone."
+        />
+        <div className="mt-8 grid gap-3 lg:grid-cols-2">
+          {FAQS.map((faq) => (
+            <details
+              key={faq.q}
+              className="group rounded-card border border-black/5 bg-white px-5 py-4 shadow-sm"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink">
+                {faq.q}
+                <span className="text-ink/40 transition group-open:rotate-45" aria-hidden>
+                  +
+                </span>
+              </summary>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink/70">{faq.a}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">

@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { Logo } from "@/components/logo";
 import { CATEGORIES } from "@/lib/catalog";
-import { DISTRICTS, formatPhone } from "@/lib/format";
+import { DISTRICTS } from "@/lib/format";
+import { SITE } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -16,9 +17,22 @@ export function SiteFooter() {
             yours.
           </p>
           <p className="mt-5 text-sm font-semibold">
-            Talk to us: <span className="text-sun">{formatPhone("+256770000000")}</span>
+            Talk to us: <span className="text-sun">{SITE.phoneDisplay}</span>
           </p>
           <p className="text-xs text-white/60">Mon–Sat, 8:00am – 6:00pm (EAT)</p>
+          <ul className="mt-4 space-y-1 text-sm text-white/70">
+            <li>
+              <a href={`mailto:${SITE.email}`} className="transition hover:text-sun">
+                {SITE.email}
+              </a>
+            </li>
+            <li>
+              {SITE.city}, {SITE.country === "UG" ? "Uganda" : SITE.country}
+            </li>
+            <li className="text-xs text-white/50">
+              Payments by MTN Mobile Money only. Prices in Ugandan Shillings.
+            </li>
+          </ul>
         </div>
 
         <div>

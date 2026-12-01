@@ -12,7 +12,7 @@ import { supabasePublic } from "@/lib/supabase/public";
 
 export const metadata = {
   title: "Verify your order",
-  robots: { index: false },
+  robots: { index: false, follow: false },
 };
 
 type OrderStatus = {

@@ -1,21 +1,55 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { BuyForm } from "@/components/buy-form";
+import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { SectionHeading } from "@/components/ui";
 import { categoryMeta } from "@/lib/catalog";
 import { getProductBySlug, listRelatedProducts } from "@/lib/data";
-import { formatTerm, formatUGX } from "@/lib/format";
+import { formatTerm, formatUGX, DISTRICTS } from "@/lib/format";
+import { SITE, absoluteUrl } from "@/lib/site";
 
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product not found" };
-  return { title: product.name, description: product.tagline ?? undefined };
+  if (!product) return { title: "Product not found", robots: { index: false, follow: true } };
+
+  const meta = categoryMeta(product.category);
+  const daily = product.daily_price_ugx
+    ? ` then ${formatUGX(product.daily_price_ugx)} a day for ${formatTerm(product.term_days)}`
+    : "";
+  const description = `${product.name} — ${product.tagline ?? meta.label}. ${formatUGX(
+    product.deposit_ugx,
+  )} deposit${daily}, delivered anywhere in Uganda and paid by MTN Mobile Money.`;
+  const image = absoluteUrl(product.image_url ?? "/og.jpg");
+  const url = absoluteUrl(`/products/${product.slug}`);
+
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: `/products/${product.slug}` },
+    openGraph: {
+      type: "website",
+      url,
+      title: `${product.name} · ${formatUGX(product.deposit_ugx)} deposit`,
+      description,
+      images: [{ url: image, alt: product.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} · ${formatUGX(product.deposit_ugx)} deposit`,
+      description,
+      images: [image],
+    },
+  };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -26,10 +60,50 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const [related, store] = await Promise.all([listRelatedProducts(product), cookies()]);
   const meta = categoryMeta(product.category);
   const inStock = product.stock_quantity > 0;
+  const productUrl = absoluteUrl(`/products/${product.slug}`);
+
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${productUrl}#product`,
+    name: product.name,
+    description: product.description ?? product.tagline ?? meta.label,
+    image: [absoluteUrl(product.image_url ?? "/og.jpg")],
+    sku: product.slug,
+    category: meta.label,
+    url: productUrl,
+    offers: {
+      "@type": "Offer",
+      url: productUrl,
+      priceCurrency: SITE.currency,
+      price: product.cash_price_ugx,
+      availability: inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/PreOrder",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: SITE.name, url: SITE.url },
+    },
+  };
+
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: meta.label,
+        item: absoluteUrl(`/products?category=${product.category}`),
+      },
+      { "@type": "ListItem", position: 3, name: product.name, item: productUrl },
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <nav className="text-sm text-ink/50">
+      <JsonLd data={[productSchema, breadcrumbs]} />
+      <nav aria-label="Breadcrumb" className="text-sm text-ink/50">
         <Link href="/" className="hover:text-brand-dark">
           Home
         </Link>
@@ -60,6 +134,30 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <p className="mt-3 leading-relaxed text-ink/75">{product.description}</p>
             </>
           ) : null}
+
+          <div className="mt-8 divide-y divide-black/5 overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
+            <Disclosure title="How the payment works" open>
+              Choose <strong>instalments</strong> or <strong>cash</strong>, enter the name and the
+              MTN number you registered, and we send a Mobile Money prompt straight to your phone.
+              Approve it with your MTN PIN — the money has to be in the account already — and the
+              product is reserved for you. There is no OTP, no card and no hidden charge.
+            </Disclosure>
+            <Disclosure title="Delivery and installation">
+              Free delivery in {DISTRICTS.filter((district) => district !== "Other").join(", ")}.
+              TVs, cookers, washing machines and fridges are installed and tested by an M-KOPA
+              agent. Upcountry orders arrive in 1–3 working days.
+            </Disclosure>
+            <Disclosure title="Warranty and after-sales support">
+              Every new product carries a 12-month warranty. Faults found on delivery are swapped,
+              not repaired. Motorbikes are serviced at any M-KOPA motorbike point, and appliances
+              are repaired by our technicians while you keep paying.
+            </Disclosure>
+            <Disclosure title="What you need to qualify">
+              Be 18 or older, have a valid Ugandan national ID and an active MTN number in your
+              own name. No collateral, no guarantor and no bank account required — your daily
+              payments are what build your ownership.
+            </Disclosure>
+          </div>
 
           <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-5">
             <Spec label="Total price" value={formatUGX(product.cash_price_ugx)} />
@@ -133,5 +231,27 @@ function Spec({ label, value }: { label: string; value: string }) {
       <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">{label}</dt>
       <dd className="mt-1 text-sm font-semibold text-ink">{value}</dd>
     </div>
+  );
+}
+
+function Disclosure({
+  title,
+  children,
+  open = false,
+}: {
+  title: string;
+  children: React.ReactNode;
+  open?: boolean;
+}) {
+  return (
+    <details open={open} className="group px-4 py-3.5 sm:px-5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink">
+        {title}
+        <span className="text-ink/40 transition group-open:rotate-45" aria-hidden>
+          +
+        </span>
+      </summary>
+      <div className="mt-2.5 text-sm leading-relaxed text-ink/70">{children}</div>
+    </details>
   );
 }
