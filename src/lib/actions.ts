@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminUser } from "@/lib/auth";
 import { LEAD_STATUSES, ORDER_STATUSES } from "@/lib/catalog";
-import { normalizeMtnPhone } from "@/lib/format";
+import { DISTRICTS, normalizeMtnPhone } from "@/lib/format";
 import { collectMobileMoney, isSandboxMode } from "@/lib/marzpay";
 import { sendApprovalPrompt } from "@/lib/telegram";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -317,7 +317,7 @@ export async function startPaymentAction(
   if (!token) return { error: "Start again from the product page." };
   if (!phone) return { error: "Enter a valid MTN Uganda number, for example 077 123 4567." };
   if (plan !== "daily" && plan !== "cash") {
-    return { error: "Choose daily instalments or cash on delivery." };
+    return { error: "Choose daily instalments or the full price." };
   }
 
   const reference = randomUUID();
@@ -343,7 +343,7 @@ export async function startPaymentAction(
       return { error: "Enter a valid MTN Uganda number, for example 077 123 4567." };
     }
     if (error.message.includes("invalid_plan")) {
-      return { error: "Choose daily instalments or cash on delivery." };
+      return { error: "Choose daily instalments or the full price." };
     }
     if (error.message.includes("nothing_to_pay")) {
       return { error: "There is nothing to pay on this order." };
@@ -408,12 +408,20 @@ export async function buyProductAction(_prev: BuyState, formData: FormData): Pro
   const plan = text(formData, "plan");
   const name = text(formData, "customer_name").replace(/\s+/g, " ");
   const phone = normalizeMtnPhone(text(formData, "customer_phone"));
+  const district = text(formData, "delivery_district");
+  const address = text(formData, "delivery_address").replace(/\s+/g, " ");
 
   if (!productId) return { error: "Pick a product first." };
   if (name.length < 2) return { error: "Enter your full name." };
   if (!phone) return { error: "Enter a valid MTN Uganda number, for example 077 123 4567." };
   if (plan !== "daily" && plan !== "cash") {
-    return { error: "Choose daily instalments or cash on delivery." };
+    return { error: "Choose daily instalments or the full price." };
+  }
+  if (!DISTRICTS.includes(district)) {
+    return { error: "Choose the district we should deliver to." };
+  }
+  if (address.length < 6) {
+    return { error: "Add the area and a landmark so the agent can find you." };
   }
 
   const db = await supabaseServer();
@@ -423,8 +431,8 @@ export async function buyProductAction(_prev: BuyState, formData: FormData): Pro
     p_payment_plan: plan,
     p_customer_name: name,
     p_customer_phone: phone,
-    p_district: null,
-    p_address: null,
+    p_district: district,
+    p_address: address.slice(0, 160),
     p_notes: null,
   });
 

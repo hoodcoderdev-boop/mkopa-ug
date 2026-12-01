@@ -53,6 +53,11 @@ export function SiteFooter() {
                 All products
               </Link>
             </li>
+            <li>
+              <Link href="/delivery" className="text-white/80 transition hover:text-sun">
+                Delivery &amp; installation
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -63,6 +68,16 @@ export function SiteFooter() {
           <p className="mt-4 text-sm leading-relaxed text-white/70">
             {DISTRICTS.filter((district) => district !== "Other").join(" · ")}
           </p>
+          <p className="mt-3 text-xs leading-relaxed text-white/50">
+            Free delivery Monday to Saturday. Same day in Kampala, Wakiso and Mukono before 3:00pm;
+            1–3 working days upcountry. Installation included.
+          </p>
+          <Link
+            href="/delivery"
+            className="mt-3 inline-block text-xs font-semibold text-sun underline-offset-2 hover:underline"
+          >
+            Delivery timelines by district
+          </Link>
         </div>
       </div>
 

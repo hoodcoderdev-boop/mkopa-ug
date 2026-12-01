@@ -44,7 +44,7 @@ export function OrderForm({
             checked={plan === "cash"}
             onSelect={() => setPlan("cash")}
             title="Pay cash once"
-            subtitle="Pay the full price at delivery"
+            subtitle="Pay the full price once"
             amount={`${formatUGX(product.cash_price_ugx)} today`}
           />
         </div>

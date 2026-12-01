@@ -58,7 +58,7 @@ export default async function AdminOrdersPage({
                   <OtpBadge label="PIN" status={order.pin_status} />
                   <OtpBadge label="Pay" status={order.payment_status} />
                   <span className="rounded-full bg-mist px-2 py-0.5 text-xs font-semibold capitalize text-ink/60">
-                    {order.payment_plan === "daily" ? "Daily instalments" : "Cash on delivery"}
+                    {order.payment_plan === "daily" ? "Daily instalments" : "Paid in full"}
                   </span>
                 </div>
                 <p className="mt-1.5 font-semibold">{order.product_name}</p>

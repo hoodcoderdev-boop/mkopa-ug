@@ -2,10 +2,11 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { buyProductAction, type BuyState } from "@/lib/actions";
 import { btnPrimary, inputClass } from "@/components/ui";
-import { formatPhone, formatUGX } from "@/lib/format";
+import { DISTRICTS, formatPhone, formatUGX } from "@/lib/format";
 import type { PaymentPlan } from "@/lib/types";
 
 /**
@@ -154,6 +155,53 @@ export function BuyForm({
         </div>
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="delivery_district" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink/55">
+            Delivery district
+          </label>
+          <select
+            id="delivery_district"
+            name="delivery_district"
+            required
+            defaultValue=""
+            className={inputClass}
+          >
+            <option value="" disabled>
+              Choose a district
+            </option>
+            {DISTRICTS.map((district) => (
+              <option key={district} value={district}>
+                {district}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="delivery_address" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink/55">
+            Area and landmark
+          </label>
+          <input
+            id="delivery_address"
+            name="delivery_address"
+            required
+            minLength={6}
+            maxLength={160}
+            autoComplete="street-address"
+            placeholder="e.g. Ntinda, Kigoowa, near Capital Shoppers"
+            className={inputClass}
+          />
+        </div>
+      </div>
+
+      <p className="rounded-xl bg-mist px-3.5 py-2.5 text-xs leading-relaxed text-ink/60">
+        Free delivery, Monday to Saturday. Kampala, Wakiso and Mukono are same-day before 3:00pm;
+        upcountry takes 1–3 working days.{" "}
+        <Link href="/delivery" className="font-semibold text-brand-dark underline-offset-2 hover:underline">
+          Delivery details
+        </Link>
+      </p>
+
       <div className="rounded-2xl bg-mist p-4">
         <div className="flex items-center justify-between text-sm">
           <span className="text-ink/60">{plan === "cash" ? "Full price" : "Deposit"} to pay</span>
@@ -181,9 +229,10 @@ export function BuyForm({
         your MTN account has enough money to approve it.
       </p>
 
-      <p className="text-center text-xs text-ink/45">
-        Enter your MoMo PIN on your phone to approve. An agent confirms delivery after payment.
-      </p>
+      <p className="mt-1 text-xs text-ink/45">
+            Enter your MoMo PIN on your phone to approve. An agent calls you to confirm the delivery
+            day once the payment lands.
+          </p>
     </form>
   );
 }

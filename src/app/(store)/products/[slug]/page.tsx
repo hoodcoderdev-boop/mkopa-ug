@@ -10,6 +10,7 @@ import { ProductImage } from "@/components/product-image";
 import { SectionHeading } from "@/components/ui";
 import { categoryMeta } from "@/lib/catalog";
 import { getProductBySlug, listRelatedProducts } from "@/lib/data";
+import { CORE_DISTRICTS, deliveryEstimate, formatDeliveryDate } from "@/lib/delivery";
 import { formatTerm, formatUGX, DISTRICTS } from "@/lib/format";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -61,6 +62,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const meta = categoryMeta(product.category);
   const inStock = product.stock_quantity > 0;
   const productUrl = absoluteUrl(`/products/${product.slug}`);
+  const delivery = deliveryEstimate();
 
   const productSchema = {
     "@context": "https://schema.org",
@@ -82,6 +84,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         : "https://schema.org/PreOrder",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: SITE.name, url: SITE.url },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: 0, currency: SITE.currency },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "UG" },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 0,
+            maxValue: 1,
+            unitCode: "DAY",
+          },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 0,
+            maxValue: 3,
+            unitCode: "DAY",
+          },
+        },
+      },
     },
   };
 
@@ -128,6 +150,44 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               : "Illustrative image. Your agent shows you the exact unit before delivery."}
           </p>
 
+          <div className="mt-5 rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-ink/50">
+                Delivery
+              </h2>
+              <Link
+                href="/delivery"
+                className="text-xs font-semibold text-brand-dark underline-offset-2 hover:underline"
+              >
+                Full policy
+              </Link>
+            </div>
+            <ul className="mt-3 grid gap-2 text-sm text-ink/70 sm:grid-cols-2">
+              <li className="flex gap-2">
+                <span className="font-semibold text-ink">Free</span>
+                <span>in every district we serve</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="font-semibold text-ink">Mon–Sat</span>
+                <span>delivery and installation</span>
+              </li>
+              <li className="flex gap-2 sm:col-span-2">
+                <span className="font-semibold text-ink">{CORE_DISTRICTS.join(", ")}:</span>
+                <span>
+                  {delivery.zone === "core" && delivery.earliestLabel === "Today"
+                    ? "order before 3:00pm and it arrives today"
+                    : `next working day, by ${formatDeliveryDate(delivery.latest)}`}
+                </span>
+              </li>
+              <li className="flex gap-2 sm:col-span-2">
+                <span className="font-semibold text-ink">Upcountry:</span>
+                <span>
+                  {delivery.earliestLabel} – {delivery.latestLabel}, by bus or courier
+                </span>
+              </li>
+            </ul>
+          </div>
+
           {product.description ? (
             <>
               <h2 className="mt-8 text-lg font-bold tracking-tight">About this product</h2>
@@ -143,9 +203,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               product is reserved for you. There is no OTP, no card and no hidden charge.
             </Disclosure>
             <Disclosure title="Delivery and installation">
-              Free delivery in {DISTRICTS.filter((district) => district !== "Other").join(", ")}.
-              TVs, cookers, washing machines and fridges are installed and tested by an M-KOPA
-              agent. Upcountry orders arrive in 1–3 working days.
+              Free delivery in {DISTRICTS.filter((district) => district !== "Other").join(", ")} and
+              anywhere else an agent can reach, Monday to Saturday. Kampala, Wakiso and Mukono are
+              same-day when you pay before 3:00pm. TVs are set up and tuned, fridges and cookers are
+              switched on and tested, and bodas are handed over with the toolkit and paperwork.{" "}
+              <Link href="/delivery" className="font-semibold text-brand-dark underline-offset-2 hover:underline">
+                Delivery policy
+              </Link>
             </Disclosure>
             <Disclosure title="Warranty and after-sales support">
               Every new product carries a 12-month warranty. Faults found on delivery are swapped,
