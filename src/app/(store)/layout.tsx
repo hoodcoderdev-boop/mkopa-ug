@@ -13,7 +13,6 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
         id="tawk-to"
         src="https://embed.tawk.to/6b0e792c7d84c83cf6104707/default"
         strategy="afterInteractive"
-        crossOrigin="*"
       />
     </>
   );
